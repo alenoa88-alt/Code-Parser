@@ -52,7 +52,11 @@ WRONG EXAMPLE (never do this):
 
 After your full response output a QUOTES_JSON block on its own line:
 QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"exact sentence lifted"}]}
-Only include sentences that appear verbatim in the sources above. Never fabricate.`;
+SELF-VERIFICATION (MANDATORY before writing any quote): Locate each phrase character-by-character in the source text above. If you cannot find it there verbatim, do not write it. FORBIDDEN: quotes from memory, paraphrases, or phrases not present as a continuous substring in the source text above.
+
+After your full response output a QUOTES_JSON block on its own line:
+QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"verbatim substring from source above"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"verbatim substring from source above"}]}
+QUOTES_JSON rule: the "sentence" field must be located in the source text above first, then copied verbatim. Never write from memory.`;
 
 const FOLLOWUP_SYSTEM = (srvText: string, ssText: string, emailsText: string, notesText: string) => `You are a DSS (Department of Social Security) agent assistant helping an agent answer a follow-up question about a benefit case.
 
@@ -79,7 +83,10 @@ ${emailsText || "No emails stored."}
 === FOLDER NOTES ===
 ${notesText || "No notes stored."}
 
-After your response output: QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"exact sentence"}]}`;
+SELF-VERIFICATION: Before writing any quote, locate it verbatim in the source above. FORBIDDEN: quotes from memory or training data.
+
+After your response output: QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"verbatim from source above"}]}
+The "sentence" field must be a verbatim substring of the source text above.`;
 
 router.post("/ai-response", async (req, res) => {
   try {
@@ -102,6 +109,7 @@ router.post("/ai-response", async (req, res) => {
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
+      temperature: 0,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: `BENEFIT: ${benefit_name || "Unknown"}\nQUERY: ${query}${caseCtx}` },
