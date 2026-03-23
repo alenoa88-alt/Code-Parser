@@ -39,9 +39,34 @@ Write a factual, human-readable response for a DSS agent to use with a claimant.
   QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q3","source":"email","section":"Email subject","sentence":"exact sentence lifted"}]}
 - Only include quotes that actually appear in the sources above. Never fabricate a quote.`;
 
+const FOLLOWUP_SYSTEM = (srvText: string, ssText: string, emailsText: string, notesText: string) => `You are a DSS (Department of Social Security) agent assistant helping an agent answer a follow-up question about a benefit case.
+
+RULES:
+1. Use ONLY the internal sources provided below. Do not use outside knowledge.
+2. You MAY synthesize, paraphrase, and summarise from the sources to directly answer the question.
+3. Keep your answer to exactly 1 paragraph of 3-4 sentences. Be direct and concise. No bullet points or numbered lists.
+4. If the sources have any relevant information, use it — do not say "no information" unless the sources are completely empty on the topic.
+5. After your response output a QUOTES_JSON block with any direct quotes used.
+
+INTERNAL SOURCES:
+
+=== SERVIZZ.GOV ===
+${srvText || "No Servizz.gov data stored."}
+
+=== MYSOCIALSECURITY ===
+${ssText || "No MySocialSecurity data stored."}
+
+=== NON-CONFIDENTIAL EMAILS ===
+${emailsText || "No emails stored."}
+
+=== FOLDER NOTES ===
+${notesText || "No notes stored."}
+
+After your response output: QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"exact sentence"}]}`;
+
 router.post("/ai-response", async (req, res) => {
   try {
-    const { benefit_name, query, srv_sections, ss_sections, emails, folder_notes, case_memory } = req.body;
+    const { benefit_name, query, srv_sections, ss_sections, emails, folder_notes, case_memory, follow_up } = req.body;
 
     const srvText = Object.entries(srv_sections || {}).map(([k, v]) => `[${k}]:\n${v}`).join("\n\n");
     const ssText = Object.entries(ss_sections || {}).map(([k, v]) => `[${k}]:\n${v}`).join("\n\n");
@@ -54,10 +79,14 @@ router.post("/ai-response", async (req, res) => {
       ? `\n\nCASE MEMORY (what is already established in this session):\n${case_memory.join("\n")}`
       : "";
 
+    const systemPrompt = follow_up
+      ? FOLLOWUP_SYSTEM(srvText, ssText, emailsText, notesText)
+      : STRICT_SYSTEM(srvText, ssText, emailsText, notesText);
+
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
-        { role: "system", content: STRICT_SYSTEM(srvText, ssText, emailsText, notesText) },
+        { role: "system", content: systemPrompt },
         { role: "user", content: `BENEFIT: ${benefit_name || "Unknown"}\nQUERY: ${query}${caseCtx}` },
       ],
     });
