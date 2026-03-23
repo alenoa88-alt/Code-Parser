@@ -105,7 +105,21 @@ const search=async()=>{
       }
     }
   }catch(e){}
-  const found:{srv:any[];ss:any[];nonConf:any[];conf:any[]}={srv:[],ss:[],nonConf:[],conf:[]};
+  let allNotes:any[]=[];
+  try{
+    const rn=await (window as any).storage.get("dss_folder_notes");
+    if(rn?.value){
+      const notesData=JSON.parse(rn.value);
+      for(const[benefit,fields]of Object.entries(notesData)){
+        if(fields&&typeof fields==="object"){
+          for(const[field,text]of Object.entries(fields as Record<string,string>)){
+            if(text&&text.trim())allNotes.push({benefit,field,text:text.trim(),_id:"note_"+benefit+"_"+field});
+          }
+        }
+      }
+    }
+  }catch(e){}
+  const found:{srv:any[];ss:any[];nonConf:any[];conf:any[];notes:any[]}={srv:[],ss:[],nonConf:[],conf:[],notes:[]};
   for(const item of allSrv){if((item.text as string).toLowerCase().includes(q))found.srv.push(item);}
   for(const item of allSs){if((item.text as string).toLowerCase().includes(q))found.ss.push(item);}
   for(const email of allEmails){
@@ -113,10 +127,11 @@ const search=async()=>{
       if(email.confidential)found.conf.push(email);else found.nonConf.push(email);
     }
   }
+  for(const note of allNotes){if(note.text.toLowerCase().includes(q))found.notes.push(note);}
   setResults(found);
   setAiLoading(true);
   try{
-    const body=JSON.stringify({query,all_srv:allSrv,all_ss:allSs,all_emails:allEmails.filter((e:any)=>!e.confidential),all_notes:[]});
+    const body=JSON.stringify({query,all_srv:allSrv,all_ss:allSs,all_emails:allEmails.filter((e:any)=>!e.confidential),all_notes:allNotes});
     const resp=await fetch("/api/ai-fact",{method:"POST",headers:{"Content-Type":"application/json"},body});
     if(!resp.ok){const errData=await resp.json().catch(()=>({}));setAiError("AI error: "+(errData.error||resp.status));}
     else{const data=await resp.json();setAiData({response:data.response,quotes:data.quotes||[],allSrv,allSs,allEmails});}
@@ -250,9 +265,13 @@ return React.createElement("div",{style:{position:"fixed",inset:0,zIndex:600,bac
         React.createElement("div",{style:{fontSize:9,color:"rgba(0,150,80,0.8)",fontWeight:700,marginBottom:5,borderBottom:"1px solid "+BORDER2,paddingBottom:2}},"NON-CONFIDENTIAL EMAILS"),
         results&&sortByPin(results.nonConf).map((r:any)=>React.createElement(ResultCard,{key:r._id,r}))
       ),
-      React.createElement("div",{style:{flex:1,overflowY:"auto",padding:6}},
+      React.createElement("div",{style:{flex:1,overflowY:"auto",borderBottom:"1px solid "+BORDER,padding:6}},
         React.createElement("div",{style:{fontSize:9,color:"rgba(180,50,50,0.8)",fontWeight:700,marginBottom:5,borderBottom:"1px solid "+BORDER2,paddingBottom:2}},"CONFIDENTIAL EMAILS"),
         results&&sortByPin(results.conf).map((r:any)=>React.createElement(ResultCard,{key:r._id,r}))
+      ),
+      React.createElement("div",{style:{flex:1,overflowY:"auto",padding:6}},
+        React.createElement("div",{style:{fontSize:9,color:"rgba(160,120,0,0.9)",fontWeight:700,marginBottom:5,borderBottom:"1px solid "+BORDER2,paddingBottom:2}},"FOLDER NOTES"),
+        results&&(results.notes||[]).map((r:any)=>React.createElement(ResultCard,{key:r._id,r}))
       )
     )
   ),

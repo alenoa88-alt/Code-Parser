@@ -259,7 +259,7 @@ router.post("/ai-fact", async (req, res) => {
     const emailsText = (all_emails || []).filter((e: any) => !e.confidential).map((e: any) =>
       `Benefit: ${e.benefit}\nSubject: ${e.subject || ""}\n${e.body || ""}`
     ).join("\n---\n");
-    const notesText = (all_notes || []).map((x: any) => `[${x.benefit}]: ${JSON.stringify(x.fields)}`).join("\n");
+    const notesText = (all_notes || []).map((x: any) => `[Folder Notes — ${x.benefit} / ${x.field}]: ${x.text}`).join("\n\n");
 
     const system = `You are a FACT Research tool for DSS (Department of Social Security) agents. Search the INTERNAL DATA below for everything relevant to the query. NEVER use outside knowledge or training memory.
 
