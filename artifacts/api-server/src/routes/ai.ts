@@ -335,4 +335,38 @@ QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","benefit":"BenefitName","se
   }
 });
 
+router.post("/ai-search", async (req, res) => {
+  try {
+    const { query, items } = req.body;
+    if (!query || !Array.isArray(items) || items.length === 0) {
+      return res.json({ results: [] });
+    }
+    const itemsText = (items as any[]).map((item: any, i: number) => {
+      const parts: string[] = [`[${i}] id=${item.id}`];
+      if (item.benefit) parts.push(`benefit=${item.benefit}`);
+      if (item.subject) parts.push(`subject=${item.subject}`);
+      if (item.name) parts.push(`name=${item.name}`);
+      if (item.field) parts.push(`field=${item.field}`);
+      parts.push(`text=${String(item.text || "").slice(0, 600)}`);
+      return parts.join(" | ");
+    }).join("\n");
+    const system = `You are a semantic search assistant for a government DSS (Department of Social Security) internal records system. Given a search query and a list of items (emails, notes, or templates), return only the genuinely relevant ones.\n\nITEMS:\n${itemsText}\n\nRespond with only valid JSON in this exact format:\n{"results":[{"id":"item_id","score":85,"reason":"one short sentence explaining relevance"}]}\n\nRules: score 0-100 (higher=more relevant), only include items with score >= 35, sort by score descending, max 15 results, reason must be 12 words or fewer, base relevance strictly on the item content listed above.`;
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      temperature: 0,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: `Search query: "${query}"` },
+      ],
+    });
+    const text = completion.choices[0]?.message?.content || '{"results":[]}';
+    const parsed = JSON.parse(text);
+    res.json({ results: Array.isArray(parsed.results) ? parsed.results : [] });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message || "AI search error" });
+  }
+});
+
 export default router;
+
