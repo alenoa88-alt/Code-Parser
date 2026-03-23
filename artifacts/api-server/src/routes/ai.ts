@@ -34,12 +34,19 @@ ${emailsText || "No non-confidential emails stored for this benefit."}
 === FOLDER NOTES ===
 ${notesText || "No folder notes stored for this benefit."}
 
-OUTPUT FORMAT:
-Write a factual, human-readable response for a DSS agent to use with a claimant.
-- When you quote from a source, write the exact text in "double quotation marks" followed by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine].
-- After your full response, output a JSON block on its own line starting with QUOTES_JSON: followed by a JSON object like:
-  QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q3","source":"email","section":"Email subject","sentence":"exact sentence lifted"}]}
-- Only include quotes that actually appear in the sources above. Never fabricate a quote.`;
+MANDATORY OUTPUT FORMAT — NO EXCEPTIONS:
+Your entire response MUST consist only of verbatim quotes from the sources, each enclosed in "double quotation marks" immediately followed by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine]. You may use very short connecting phrases between quotes (e.g. "According to Servizz.gov," or "Additionally,") but those connectors must contain ZERO factual content. Every single piece of factual information must be inside quotation marks with a source label. There must be NO plain sentences, NO paraphrased sentences, and NO unquoted factual claims anywhere in your response.
+
+CORRECT EXAMPLE (this is how you must respond):
+"The A1 document confirms which social security legislation applies to the holder." [Servizz.gov] It is issued to confirm "that you are required to pay your social security contributions in Malta while working in another European Union (EU) member state." [Servizz.gov]
+
+WRONG EXAMPLE (never do this):
+The A1 document confirms which social security legislation applies. It is typically required where an employed person has a connection to more than one EU country.
+(Wrong because sentences have no quotation marks and no source label.)
+
+After your full response output a QUOTES_JSON block on its own line:
+QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"exact sentence lifted"}]}
+Only include sentences that appear verbatim in the sources above. Never fabricate.`;
 
 const FOLLOWUP_SYSTEM = (srvText: string, ssText: string, emailsText: string, notesText: string) => `You are a DSS (Department of Social Security) agent assistant helping an agent answer a follow-up question about a benefit case.
 
