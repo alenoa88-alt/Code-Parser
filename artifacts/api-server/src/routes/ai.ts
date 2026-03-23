@@ -37,6 +37,8 @@ ${notesText || "No folder notes stored for this benefit."}
 MANDATORY OUTPUT FORMAT — NO EXCEPTIONS:
 Your entire response MUST consist only of verbatim quotes from the sources, each enclosed in "double quotation marks" immediately followed by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine]. You may use very short connecting phrases between quotes (e.g. "According to Servizz.gov," or "Additionally,") but those connectors must contain ZERO factual content. Every single piece of factual information must be inside quotation marks with a source label. There must be NO plain sentences, NO paraphrased sentences, and NO unquoted factual claims anywhere in your response.
 
+LENGTH LIMIT — ABSOLUTE: Your response must be exactly 4 to 5 sentences long. Never more. Stop after 5 sentences even if there is more relevant information in the sources. Choose the most relevant quotes to answer the query within this limit.
+
 CORRECT EXAMPLE (this is how you must respond):
 "The A1 document confirms which social security legislation applies to the holder." [Servizz.gov] It is issued to confirm "that you are required to pay your social security contributions in Malta while working in another European Union (EU) member state." [Servizz.gov]
 
