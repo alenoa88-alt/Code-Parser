@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 
 const NP="Consolas,'Courier New',monospace";const MID="#858585";const BRIGHT="#d4d4d4";const BG="#1e1e1e";const BG2="#252526";const BG3="#2d2d30";const BORDER="#3c3c3c";const BORDER2="#2a2a2a";const CRM_NOTES_KEY="dss_crm_notes_templates";
 
