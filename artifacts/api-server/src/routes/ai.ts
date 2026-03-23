@@ -85,15 +85,7 @@ Use YES if the sources confirm the claimant meets the stated condition.
 Use NO if the sources explicitly state the claimant does not meet the condition or is excluded.
 Use CANNOT CONFIRM if and only if the sources contain no information at all about that specific condition.
 
-After the verdict word, immediately provide verbatim quoted evidence that proves the verdict. Apply all other rules (Rule 1–7) as normal.
-
-EXAMPLE — self-employed eligibility:
-Query: "If claimant is self-employed is she eligible for CA?"
-Response:
-NO
-"Claimants who are self-employed are not entitled to Children's Allowance." [Servizz.gov]
-"Eligibility is limited to employed persons paying Class 1 National Insurance contributions." [Servizz.gov]
-QUOTES_JSON:{...}
+After the verdict word, immediately provide verbatim quoted evidence from the source documents that proves the verdict. Apply all other rules (Rule 1–7) as normal. NEVER invent or paraphrase — only quote text that literally appears in the source material provided below.
 
 ═══════════════════════════════════════════════════
 ${PROHIBITIONS}
