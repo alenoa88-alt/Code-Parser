@@ -120,8 +120,14 @@ The widow/er's pension is available for qualifying surviving spouses. Once a dea
 • Document queries: use bullet format (see Rule 6) — each document on its own line as • "item" [Source].
 
 Then on its own line:
-QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"verbatim substring from source above"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"verbatim substring from source above"}]}
-The "sentence" value must be a verbatim substring of the source text above — never written from memory.`;
+QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"..."},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"..."}]}
+
+━━━ QUOTES_JSON IDENTITY RULE (UNBREAKABLE) ━━━
+The "sentence" value for each quote MUST be CHARACTER-FOR-CHARACTER IDENTICAL to the text you placed inside the "double quotation marks" in your response above.
+If the response says: "The widow/er must have paid at least 156 contributions." [Servizz.gov]
+Then QUOTES_JSON must say: "sentence":"The widow/er must have paid at least 156 contributions."
+NOT a shorter version. NOT a longer version. NOT a paraphrase. THE EXACT SAME CHARACTERS.
+Before finalising, re-read each quoted string in your response and copy it character-by-character into the matching QUOTES_JSON sentence field.`;
 
 // ─────────────────────────────────────────────────────────────
 //  FOLLOW-UP QUERY SYSTEM PROMPT
@@ -176,8 +182,13 @@ The claimant must have 50 contributions in the last two years. Documents are req
 • NEVER write a fact as plain text.
 
 After your response output on its own line:
-QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"verbatim from source above"}]}
-The "sentence" must be a verbatim substring of the source text above.`;
+QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"..."}]}
+
+━━━ QUOTES_JSON IDENTITY RULE (UNBREAKABLE) ━━━
+The "sentence" value MUST be CHARACTER-FOR-CHARACTER IDENTICAL to the text inside the double quotation marks in your response above.
+Example: if response says "The claimant must provide original documents." [Servizz.gov]
+Then QUOTES_JSON must say: "sentence":"The claimant must provide original documents."
+THE EXACT SAME CHARACTERS — copy it directly from your response, do not retype from memory.`;
 
 // ─────────────────────────────────────────────────────────────
 //  ROUTES
