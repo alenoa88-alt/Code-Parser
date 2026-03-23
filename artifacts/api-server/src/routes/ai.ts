@@ -94,14 +94,15 @@ router.post("/ai-response", async (req, res) => {
     });
 
     const fullText = completion.choices[0]?.message?.content || "";
-    const jsonMatch = fullText.match(/QUOTES_JSON:(\{[\s\S]*\})\s*$/);
     let quotes: any[] = [];
-    let responseText = fullText;
-    if (jsonMatch) {
+    // Always strip QUOTES_JSON block from displayed text, even if JSON parse fails
+    const qjIdx = fullText.lastIndexOf("QUOTES_JSON:");
+    const responseText = qjIdx !== -1 ? fullText.slice(0, qjIdx).trim() : fullText.trim();
+    if (qjIdx !== -1) {
       try {
-        const parsed = JSON.parse(jsonMatch[1]);
+        const jsonStr = fullText.slice(qjIdx + "QUOTES_JSON:".length).trim();
+        const parsed = JSON.parse(jsonStr);
         quotes = Array.isArray(parsed.quotes) ? parsed.quotes : [];
-        responseText = fullText.slice(0, fullText.lastIndexOf("QUOTES_JSON:")).trim();
       } catch (_) {}
     }
     res.json({ response: responseText, quotes });
@@ -148,14 +149,14 @@ After your response output: QUOTES_JSON:{"quotes":[...]}`;
     });
 
     const fullText = completion.choices[0]?.message?.content || "";
-    const jsonMatch = fullText.match(/QUOTES_JSON:(\{[\s\S]*\})\s*$/);
     let quotes: any[] = [];
-    let responseText = fullText;
-    if (jsonMatch) {
+    const qjIdx = fullText.lastIndexOf("QUOTES_JSON:");
+    const responseText = qjIdx !== -1 ? fullText.slice(0, qjIdx).trim() : fullText.trim();
+    if (qjIdx !== -1) {
       try {
-        const parsed = JSON.parse(jsonMatch[1]);
+        const jsonStr = fullText.slice(qjIdx + "QUOTES_JSON:".length).trim();
+        const parsed = JSON.parse(jsonStr);
         quotes = Array.isArray(parsed.quotes) ? parsed.quotes : [];
-        responseText = fullText.slice(0, fullText.lastIndexOf("QUOTES_JSON:")).trim();
       } catch (_) {}
     }
     res.json({ response: responseText, quotes });
