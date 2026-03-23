@@ -92,14 +92,36 @@ ${emailsText || "No non-confidential emails stored for this benefit."}
 ${notesText || "No folder notes stored for this benefit."}
 
 ═══════════════════════════════════════════════════
-OUTPUT FORMAT — FOLLOW EXACTLY:
+OUTPUT FORMAT — FOLLOW EXACTLY — WITH EXAMPLES:
 ═══════════════════════════════════════════════════
-1. ONE short plain reasoning sentence that introduces what the sources say about this specific case. This sentence must contain ZERO specific facts (no amounts, dates, ages, types). It is a signpost only.
-2. Then: 3 to 4 verbatim quoted sentences from the sources (or a bullet list if the query is about documents — see Rule 6). Quotes must cover DIFFERENT aspects of what was asked (e.g. eligibility, process, conditions, documents).
-3. Total length: 1 signpost sentence + 3–4 quotes (or full bullet list for document queries).
-4. Then on its own line output the QUOTES_JSON block:
+
+STRUCTURE:
+Line 1: ONE plain signpost sentence with ZERO facts. (e.g. "The sources outline the eligibility conditions for this benefit.")
+Lines 2+: Every factual statement as: "verbatim text from source" [Citation]
+End: QUOTES_JSON block on its own line.
+
+━━━ CORRECT EXAMPLE (always do this) ━━━
+The sources outline eligibility and application conditions for this benefit.
+"The widow/er's pension is payable to the surviving spouse of a deceased person who had paid the required number of social security contributions." [Servizz.gov]
+"Application must be submitted within a specified period from the date of death." [Servizz.gov]
+"A death certificate issued by the Public Registry is required as part of the application." [Servizz.gov]
+QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"Eligibility","sentence":"The widow/er's pension is payable to..."}]}
+
+━━━ WRONG EXAMPLE (NEVER do this) ━━━
+The widow/er's pension is available for qualifying surviving spouses. Once a death is registered with the Public Registry, DSS begins assessing eligibility automatically. The widow/er can apply before receiving the notification letter.
+(WRONG: Every sentence above is a factual claim written as plain text with NO quotation marks and NO [Source] label. This is a critical format violation. EVERY fact must be inside "double quotes" followed immediately by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine].)
+
+━━━ CRITICAL FORMAT RULES ━━━
+• The ONE opening sentence must contain ZERO facts. It is only a signpost ("The sources outline...", "The stored data covers...").
+• EVERY other sentence in your response that contains any factual content MUST be in "double quotation marks" followed immediately by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine].
+• If a sentence has a fact but no citation label, it is a critical error — delete it and rewrite it as a proper quoted citation.
+• Short connectors between quotes are allowed (e.g. "Additionally,") but must contain ZERO factual content.
+• Minimum: 3 quoted citations per response. Maximum: unlimited for document-list queries.
+• Document queries: use bullet format (see Rule 6) — each document on its own line as • "item" [Source].
+
+Then on its own line:
 QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"verbatim substring from source above"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"verbatim substring from source above"}]}
-The "sentence" value must be a verbatim substring located in the source text above — never written from memory.`;
+The "sentence" value must be a verbatim substring of the source text above — never written from memory.`;
 
 // ─────────────────────────────────────────────────────────────
 //  FOLLOW-UP QUERY SYSTEM PROMPT
@@ -136,6 +158,22 @@ ${emailsText || "No emails stored."}
 
 === FOLDER NOTES ===
 ${notesText || "No notes stored."}
+
+━━━ CORRECT FORMAT EXAMPLE (always do this) ━━━
+The sources confirm the following relevant conditions.
+"The claimant must have paid at least 50 weekly contributions in the last two years." [Servizz.gov]
+"Original documents must be presented at the time of application." [Servizz.gov]
+QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"Eligibility","sentence":"The claimant must have paid..."}]}
+
+━━━ WRONG FORMAT (NEVER do this) ━━━
+The claimant must have 50 contributions in the last two years. Documents are required at the time of application.
+(WRONG: plain text facts with no quotes and no [Source] label — critical violation.)
+
+━━━ RULES ━━━
+• Opening sentence: ZERO facts — signpost only.
+• Every factual sentence: "double-quoted verbatim text" [Servizz.gov] or [MySocialSecurity] or [Email: SubjectLine].
+• Minimum 2 quotes. Connecting phrases (e.g. "Additionally,") must contain zero facts.
+• NEVER write a fact as plain text.
 
 After your response output on its own line:
 QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"verbatim from source above"}]}
