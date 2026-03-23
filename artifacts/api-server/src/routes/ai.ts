@@ -43,7 +43,13 @@ Start with exactly ONE short plain sentence that reasons about what the sources 
 
 Then follow with 3 to 4 verbatim quotes from the sources, each enclosed in "double quotation marks" immediately followed by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine]. Short connecting phrases are allowed between quotes but must contain ZERO factual content.
 
-LENGTH LIMIT: Total response = 1 reasoning sentence + 3 to 4 quoted sentences. Never more, never fewer than 3 quotes.
+DOCUMENT/REQUIREMENTS QUERIES — MANDATORY BULLET FORMAT: If the query asks about documents, what to bring, requirements, or what is needed to apply — you MUST output each document or requirement as its own separate bullet line. Use "• " at the start of each line. Each bullet must contain exactly ONE verbatim quoted item from the source followed by its citation label. NEVER merge multiple documents into one quote. NEVER write a comma-separated list of documents inside a single quote. Every single document mentioned in the source must be its own bullet with its own quote. Example of correct format:
+The sources list the following required documents:
+• "Recent statements of all local and foreign bank accounts." [Servizz.gov]
+• "Rent contract and acknowledgement by the Housing Authority if you are paying rent." [Servizz.gov]
+• "Logbooks of all vehicles in possession." [Servizz.gov]
+
+LENGTH LIMIT: Total response = 1 reasoning sentence + 3 to 4 quoted sentences (or unlimited bullets if a document list). Never fewer than 3 quotes.
 
 MULTI-ASPECT RULE: The 3-4 quotes must cover DIFFERENT aspects relevant to THIS case (e.g. eligibility, process, required documents, conditions). Do not include quotes about aspects unrelated to what was asked.
 
