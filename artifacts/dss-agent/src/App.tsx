@@ -111,7 +111,7 @@ const fileMenu=showFile?(<div style={{position:"absolute",top:28,left:0,backgrou
 if(page==="notes")return<FolderNotesPage onClose={()=>setPage(null)} />;
 if(page==="emails")return<EmailPage onClose={()=>setPage(null)} />;
 if(page==="benefit")return<NewBenefitPage onClose={()=>setPage(null)} />;
-if(page==="crm")return<CRMGeneratorPage onClose={()=>setPage(null)} preloadBenefit={selectedBenefit} preloadRc={response?.intent?.rc||undefined} />;
+if(page==="crm")return<CRMGeneratorPage onClose={()=>setPage(null)} preloadBenefit={selectedBenefit} preloadRc={response?.detected_intent?.rc||response?.reason_for_inquiry?.code||undefined} preloadNewApp={response?.new_application||undefined} />;
 if(page==="fact")return<FactResearchPage onClose={()=>setPage(null)} />;
 if(page==="certs")return<CertificatePage onClose={()=>setPage(null)} />;
 if(page==="export")return<ExportImportPage onClose={()=>setPage(null)} />;
