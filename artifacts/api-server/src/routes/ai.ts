@@ -1,0 +1,138 @@
+import { Router } from "express";
+import OpenAI from "openai";
+
+const router = Router();
+
+const openai = new OpenAI({
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || "dummy",
+});
+
+const STRICT_SYSTEM = (srvText: string, ssText: string, emailsText: string, notesText: string) => `You are a DSS (Department of Social Security) agent assistant. You are an internal tool — not a public chatbot.
+
+ABSOLUTE RULES — NEVER BROKEN:
+1. You ONLY use the four INTERNAL SOURCES provided below. You use ZERO outside knowledge, training data, or assumptions.
+2. Every fact you state MUST be directly supported by an exact quote from the sources below.
+3. You MUST reference all three source types (Servizz.gov, MySocialSecurity, Emails) in EVERY response, even if only to say why one has nothing relevant.
+4. Quotes must be word-for-word lifts from the source — no paraphrasing, no rewording, no filling gaps.
+5. If information is not in the sources below, say exactly: "No information currently stored for this benefit. Please add content via Section 4."
+6. Servizz.gov wins on all conflicts with MySocialSecurity.
+
+INTERNAL SOURCES — ONLY THESE:
+
+=== SERVIZZ.GOV ===
+${srvText || "No Servizz.gov data stored for this benefit."}
+
+=== MYSOCIALSECURITY ===
+${ssText || "No MySocialSecurity data stored for this benefit."}
+
+=== NON-CONFIDENTIAL EMAILS ===
+${emailsText || "No non-confidential emails stored for this benefit."}
+
+=== FOLDER NOTES ===
+${notesText || "No folder notes stored for this benefit."}
+
+OUTPUT FORMAT:
+Write a factual, human-readable response for a DSS agent to use with a claimant.
+- When you quote from a source, write the exact text in "double quotation marks" followed by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine].
+- After your full response, output a JSON block on its own line starting with QUOTES_JSON: followed by a JSON object like:
+  QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q3","source":"email","section":"Email subject","sentence":"exact sentence lifted"}]}
+- Only include quotes that actually appear in the sources above. Never fabricate a quote.`;
+
+router.post("/api/ai-response", async (req, res) => {
+  try {
+    const { benefit_name, query, srv_sections, ss_sections, emails, folder_notes, case_memory } = req.body;
+
+    const srvText = Object.entries(srv_sections || {}).map(([k, v]) => `[${k}]:\n${v}`).join("\n\n");
+    const ssText = Object.entries(ss_sections || {}).map(([k, v]) => `[${k}]:\n${v}`).join("\n\n");
+    const emailsText = (emails || []).filter((e: any) => !e.confidential).map((e: any) =>
+      `Subject: ${e.subject || "(No subject)"}\nDate: ${e.date || ""}\nFrom: ${e.from || ""}\n${e.body || ""}`
+    ).join("\n---\n");
+    const notesText = folder_notes ? Object.entries(folder_notes).map(([k, v]) => `[${k}]: ${v}`).join("\n") : "";
+
+    const caseCtx = case_memory && case_memory.length
+      ? `\n\nCASE MEMORY (what is already established in this session):\n${case_memory.join("\n")}`
+      : "";
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5-mini",
+      max_completion_tokens: 8192,
+      messages: [
+        { role: "system", content: STRICT_SYSTEM(srvText, ssText, emailsText, notesText) },
+        { role: "user", content: `BENEFIT: ${benefit_name || "Unknown"}\nQUERY: ${query}${caseCtx}` },
+      ],
+    });
+
+    const fullText = completion.choices[0]?.message?.content || "";
+    const jsonMatch = fullText.match(/QUOTES_JSON:(\{[\s\S]*\})\s*$/);
+    let quotes: any[] = [];
+    let responseText = fullText;
+    if (jsonMatch) {
+      try {
+        const parsed = JSON.parse(jsonMatch[1]);
+        quotes = Array.isArray(parsed.quotes) ? parsed.quotes : [];
+        responseText = fullText.slice(0, fullText.lastIndexOf("QUOTES_JSON:")).trim();
+      } catch (_) {}
+    }
+    res.json({ response: responseText, quotes });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message || "AI error" });
+  }
+});
+
+router.post("/api/ai-fact", async (req, res) => {
+  try {
+    const { query, all_srv, all_ss, all_emails, all_notes } = req.body;
+
+    const srvText = (all_srv || []).map((x: any) => `[${x.benefit} / ${x.section}]: ${x.text}`).join("\n\n");
+    const ssText = (all_ss || []).map((x: any) => `[${x.benefit} / ${x.section}]: ${x.text}`).join("\n\n");
+    const emailsText = (all_emails || []).filter((e: any) => !e.confidential).map((e: any) =>
+      `Benefit: ${e.benefit}\nSubject: ${e.subject || ""}\n${e.body || ""}`
+    ).join("\n---\n");
+    const notesText = (all_notes || []).map((x: any) => `[${x.benefit}]: ${JSON.stringify(x.fields)}`).join("\n");
+
+    const system = `You are a FACT Research tool for DSS agents. You search ONLY the following internal stored data. NEVER use outside knowledge.
+
+INTERNAL DATA:
+=== SERVIZZ.GOV (all benefits) ===
+${srvText || "None stored."}
+
+=== MYSOCIALSECURITY (all benefits) ===
+${ssText || "None stored."}
+
+=== EMAILS ===
+${emailsText || "None stored."}
+
+=== FOLDER NOTES ===
+${notesText || "None stored."}
+
+Rules: Quote exactly. Label every quote [Servizz.gov — benefit/section], [MySocialSecurity — benefit/section], or [Email — subject]. If nothing found, say "No information found in stored data."
+After your response output: QUOTES_JSON:{"quotes":[...]}`;
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5-mini",
+      max_completion_tokens: 8192,
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: query },
+      ],
+    });
+
+    const fullText = completion.choices[0]?.message?.content || "";
+    const jsonMatch = fullText.match(/QUOTES_JSON:(\{[\s\S]*\})\s*$/);
+    let quotes: any[] = [];
+    let responseText = fullText;
+    if (jsonMatch) {
+      try {
+        const parsed = JSON.parse(jsonMatch[1]);
+        quotes = Array.isArray(parsed.quotes) ? parsed.quotes : [];
+        responseText = fullText.slice(0, fullText.lastIndexOf("QUOTES_JSON:")).trim();
+      } catch (_) {}
+    }
+    res.json({ response: responseText, quotes });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message || "AI error" });
+  }
+});
+
+export default router;

@@ -1,0 +1,100 @@
+DSS Agent System — Full Plan v3.0
+
+1. PURPOSE
+Private browser-only productivity tool for a government social security agent. No backend, no server, no database. Core mission: make the agent uncorrectable. Every response must be sourced, factual, and disputable by nobody — including government.
+Target: 20+ claimants/day (currently ~12). No claimant personal data stored anywhere, ever.
+
+2. GOLDEN RULES — NEVER VIOLATED
+Rule 1 — Internal data only. The AI must never use outside knowledge, training data, or assumptions. Only these four internal sources are permitted: Servizz.gov (dss_dyn_benefits), MySocialSecurity (dss_dyn_benefits), non-confidential emails (dss_emails), Folder Notes (dss_folder_notes). If the answer is not in stored data, the AI says so and tells the agent to add it via Section 4. No exceptions. Ever.
+Rule 2 — Code is untouched except where specified. The code provided by the agent must be copied exactly — word for word, letter for letter, quote for quote. Only the changes and updates explicitly listed in this document shall be made. Nothing else is touched.
+
+3. SECTIONS STATUS
+SectionStatusMain Search / Response to ClaimantRebuild per Section 6Folder Notes — Section 2Add edit/undo/redo/delete/undeleteEmails — Section 3Add edit/undo/redo/delete/undeleteNew Benefit Addition — Section 4UnchangedCRM Generator — Section 5Fix per Section 9FACT Research — Section 6Add AI per Section 11System Notes Admin — Section 8REMOVE ENTIRELYCertificate ProcessingUnchangedExport / ImportUnchangedEmails WindowAdd quote highlighting per Section 6.5Contradiction DetectionUnchangedStealth LoginUnchanged
+
+4. WHAT IS REMOVED
+Section 8 — System Notes Admin: Remove completely. Delete SystemNotes, SNAuth, SNSetup components, SN_SECTIONS constant, all sn* states from App(), saveSnData, openSN(), the FileDropdown button, and dss_sn_pw + dss_sn_data storage keys. Nothing else is touched.
+Toolbar buttons removed: New Application, Anonymous Case, Provided Documents to Apply, Given Info from Servizz.gov, Open an RFS, Walk-in Case. These move to the case-type prompt (Section 10) only. They do not appear anywhere else on screen.
+Quick Actions: Removed from main screen. Accessible only via File menu. Output shown in preview panel before replacing active content.
+
+5. LAYOUT
+Toolbar row (left to right): CRM Generator — Questions — Emails — Decapitalizer. Nothing else.
+Main area: Search bar → Response to Claimant output → Source panel (right side).
+Right side panel: Persistent benefit shortcut buttons, always visible. Clicking a shortcut loads the benefit fully and triggers the case-type prompt (Section 10). Searching does not trigger the prompt.
+
+6. RESPONSE TO CLAIMANT — AI RULES
+6.1 — AI Sequence (every query, every follow-up, every reply)
+
+Load full case memory
+Understand exact intent of the question
+Search only internal sources — Servizz.gov, MySocialSecurity, non-confidential emails
+Select best quotes from each source tailored to this case
+Build factual, human, sourced response around those quotes
+Present with highlights
+
+6.2 — Case Memory
+The system remembers every detail of the active case from load to close: benefit loaded, case type, every question, every answer, every quote shown, every eligibility detail established. Every response is tailored to that exact case. The AI never asks for information it already has. Case memory is session only — never written to storage, clears on close.
+6.3 — Three Sources — Always
+Every response and every reply must quote all three sources:
+
+Servizz.gov → faint amber highlight
+MySocialSecurity → faint blue highlight
+Non-confidential emails → faint green highlight
+
+If a source has nothing relevant, the AI names it and states explicitly why it was not quoted. It never skips silently and never substitutes outside knowledge.
+6.4 — Source Priority
+Servizz.gov wins on all conflicts. MySocialSecurity quoted only for information Servizz.gov does not contain. Contradictions logged to Contradiction Detection silently — never shown to claimant.
+6.5 — Quotes
+Every quote is a direct lift from stored internal data — no paraphrasing, no rewording, no outside fill.
+Clicking a quote → navigates to the exact sentence in the exact source. Not the top of the section. Not a similar sentence. The exact sentence. Non-negotiable.
+Clicking an email quote → opens Emails Window showing the full email (not the split confidential/non-confidential view) with the quoted sentence highlighted in green.
+6.6 — Follow-Ups and Replies
+Same rules as initial response without exception. Every reply quotes all three sources. Every quote is clickable to exact source. AI builds on case memory — never repeats what is already established unless directly relevant.
+6.7 — No Fallbacks, No Outside Knowledge
+"One moment please, let me check with my senior." is removed. If nothing found → fall back to Servizz.gov Overview quoted directly. If Overview empty → "No information currently stored for this benefit. Please add content via Section 4." The AI never fills gaps with outside knowledge.
+
+7. DOCUMENTS REQUIRED — MERGED LIST
+Servizz.gov list is the base. MySocialSecurity checked for extras. Extras appended in blue labelled (MySocialSecurity). Documents in both shown once in normal colour sourced to Servizz.gov.
+
+8. NAME DECAPITALIZER
+One-click button in toolbar labelled Aa. Agent copies ALL-CAPS name → clicks button → system reads clipboard, converts to proper case, writes corrected name back to clipboard silently → agent pastes with Ctrl+V. Button shows ✓ for 1 second on success, ! if clipboard permission fails. No modal, no popup, no extra step.
+Rules: every word capitalised first letter only. MICHAEL LUKE JOHN → Michael Luke John. SANT-FOURNIER → Sant-Fournier.
+Technical: onClick → navigator.clipboard.readText() → convert → navigator.clipboard.writeText(). Stateless. Nothing stored.
+
+9. CRM GENERATOR
+
+Opens with the correct template for the benefit that was searched or shortcut-clicked. Never mixes templates across benefits.
+If benefit has 2+ templates → prompt: "Which situation applies?" — one button per template. Agent clicks one. No keyword guessing.
+Template creation form includes RFS / RFI flag. This affects template label and output format.
+When opened, CRM reads full case memory and pre-populates all relevant fields from questions and answers already established in the session. Agent re-enters nothing the system already knows.
+
+
+10. CASE-TYPE PROMPT — SHORTCUT CLICKS ONLY
+Appears only when agent clicks a benefit shortcut. Never appears on search. Options: New Application / Anonymous Case / Provided Documents to Apply / Given Info from Servizz.gov / Open an RFS / Walk-in Case. Always includes Close/Cancel. Selecting a type loads the matching CRM template and context.
+
+11. FACT RESEARCH — AI INTEGRATED
+Agent types question into FACT Research bar. AI searches all four internal sources only (Servizz.gov, MySocialSecurity, non-confidential emails, Folder Notes). Returns factual sourced response with highlighted quotes. Every quote clickable to exact source sentence. If source has nothing → AI states why. Supports back-and-forth reasoning across the session. AI never uses outside knowledge.
+
+12. FOLDER NOTES — EDITING
+Every note: Edit (inline) / Undo / Redo / Delete (soft) / Undelete. No note is locked or read-only.
+
+13. EMAILS — EDITING
+Every email: Edit (inline) / Undo / Redo / Delete (soft) / Undelete. Confidential/non-confidential status editable. Applies to all emails.
+
+14. BENEFIT NOT FOUND
+Replace "INFORMATION NOT FOUND" with: "Could not auto-detect — select from list." Full benefit list shown inline as one-click picker.
+
+15. SELECT BENEFIT — AUTO-LOAD
+Selecting any benefit from any list or picker loads it fully into the main area instantly — same as searching it. No extra step.
+
+16. FIXES SUMMARY
+ProblemFixCRM keyword guessingDecision prompt"One moment please" fallbackRemoved — Overview fallback onlyBenefit not found dead-endInline pickerFollow-ups ignore notes and emailsAll four sources queriedSection 8 dead codeFully removedFileDropdown references Section 8Removed with Section 8Stealth login reset exploitRemoved or password-gatedCRM mixes benefit templatesStrict benefit-to-template bindingNo RFS/RFI on template creationFlag addedCase-type buttons always on screenShortcut prompt onlyNo case memoryFull session case memoryReplies not always sourcedAll three sources every replyAI uses outside knowledgeBlocked entirely — internal onlyQuote click goes to wrong placeExact sentence, exact source, alwaysEmail quote opens split viewFull email, green highlight on exact sentenceNotes not editableFull edit/undo/redo/delete/undeleteEmails not editableFull edit/undo/redo/delete/undeleteFACT Research not AI-poweredFull AI, internal sources onlyCRM not aware of session Q&AAuto-populates from case memory
+
+17. WHAT IS NEVER TOUCHED
+Stealth login — Certificate Processing — New Benefit Addition (Section 4) — Export/Import — Contradiction Detection — Auto-lock (5 min) — F2/Escape lock — StatusBar/MenuBar/Gutter — All storage keys except dss_sn_data and dss_sn_pw.
+
+18. DATA PROTECTION
+DataRuleBenefit knowledgedss_dyn_benefits — safeFolder Notesdss_folder_notes — safeEmailsdss_emails — safeCRM templatesdss_crm_notes_templates — safeLoginSHA-256 hash only — safeCase memorySession only — never stored
+No claimant personal data handled, stored, or referenced anywhere.
+
+19. SUCCESS TARGETS
+TargetBeforeAfterClaimants/day~1220+Response qualitySometimes placeholderAlways sourced, always uncorrectableCase handlingGeneric responsesFully tailored to exact caseAI knowledge sourceUnrestrictedInternal only, alwaysQuote navigationUnreliableExact sentence, exact sourceCRM loadingKeyword guessAuto-load or decision promptNotes/EmailsRead-onlyFull edit/undo/redo/deleteFACT ResearchKeyword onlyAI-powered, internal sources onlySystem weightBloated with Section 8Clean, lean, fast
