@@ -39,7 +39,7 @@ Write a factual, human-readable response for a DSS agent to use with a claimant.
   QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q3","source":"email","section":"Email subject","sentence":"exact sentence lifted"}]}
 - Only include quotes that actually appear in the sources above. Never fabricate a quote.`;
 
-router.post("/api/ai-response", async (req, res) => {
+router.post("/ai-response", async (req, res) => {
   try {
     const { benefit_name, query, srv_sections, ss_sections, emails, folder_notes, case_memory } = req.body;
 
@@ -55,8 +55,7 @@ router.post("/api/ai-response", async (req, res) => {
       : "";
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-5-mini",
-      max_completion_tokens: 8192,
+      model: "gpt-4o-mini",
       messages: [
         { role: "system", content: STRICT_SYSTEM(srvText, ssText, emailsText, notesText) },
         { role: "user", content: `BENEFIT: ${benefit_name || "Unknown"}\nQUERY: ${query}${caseCtx}` },
@@ -80,7 +79,7 @@ router.post("/api/ai-response", async (req, res) => {
   }
 });
 
-router.post("/api/ai-fact", async (req, res) => {
+router.post("/ai-fact", async (req, res) => {
   try {
     const { query, all_srv, all_ss, all_emails, all_notes } = req.body;
 
@@ -110,8 +109,7 @@ Rules: Quote exactly. Label every quote [Servizz.gov — benefit/section], [MySo
 After your response output: QUOTES_JSON:{"quotes":[...]}`;
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-5-mini",
-      max_completion_tokens: 8192,
+      model: "gpt-4o-mini",
       messages: [
         { role: "system", content: system },
         { role: "user", content: query },
