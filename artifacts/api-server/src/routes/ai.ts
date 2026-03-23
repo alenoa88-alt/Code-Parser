@@ -105,7 +105,7 @@ The sources outline eligibility and application conditions for this benefit.
 "The widow/er's pension is payable to the surviving spouse of a deceased person who had paid the required number of social security contributions." [Servizz.gov]
 "Application must be submitted within a specified period from the date of death." [Servizz.gov]
 "A death certificate issued by the Public Registry is required as part of the application." [Servizz.gov]
-QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"Eligibility","sentence":"The widow/er's pension is payable to..."}]}
+QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"Eligibility","sentence":"The widow/er's pension is payable to the surviving spouse of a deceased person who had paid the required number of social security contributions."},{"id":"q2","source":"servizz","section":"Eligibility","sentence":"Application must be submitted within a specified period from the date of death."},{"id":"q3","source":"servizz","section":"Eligibility","sentence":"A death certificate issued by the Public Registry is required as part of the application."}]}
 
 ━━━ WRONG EXAMPLE (NEVER do this) ━━━
 The widow/er's pension is available for qualifying surviving spouses. Once a death is registered with the Public Registry, DSS begins assessing eligibility automatically. The widow/er can apply before receiving the notification letter.
@@ -116,17 +116,19 @@ The widow/er's pension is available for qualifying surviving spouses. Once a dea
 • EVERY other sentence in your response that contains any factual content MUST be in "double quotation marks" followed immediately by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine].
 • If a sentence has a fact but no citation label, it is a critical error — delete it and rewrite it as a proper quoted citation.
 • Short connectors between quotes are allowed (e.g. "Additionally,") but must contain ZERO factual content.
-• Minimum: 3 quoted citations per response. Maximum: unlimited for document-list queries.
+• MAXIMUM 5 quoted citations for a regular query. Do NOT exceed 5 quotes. Be selective — pick the 3–5 most directly relevant sentences only.
+• SINGLE SENTENCE PER QUOTE — Each quote must be exactly ONE sentence (ends at the first . or sentence boundary). NEVER quote multiple sentences joined together as one block. If the source sentence is too long, quote only the most relevant clause of it.
 • Document queries: use bullet format (see Rule 6) — each document on its own line as • "item" [Source].
 
 Then on its own line:
-QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"..."},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"..."}]}
+QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"<COPY THE EXACT TEXT FROM INSIDE THE QUOTATION MARKS ABOVE — NOT A TRUNCATION — NOT DOTS>"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"<COPY THE EXACT TEXT>"}]}
 
 ━━━ QUOTES_JSON IDENTITY RULE (UNBREAKABLE) ━━━
 The "sentence" value for each quote MUST be CHARACTER-FOR-CHARACTER IDENTICAL to the text you placed inside the "double quotation marks" in your response above.
 If the response says: "The widow/er must have paid at least 156 contributions." [Servizz.gov]
 Then QUOTES_JSON must say: "sentence":"The widow/er must have paid at least 156 contributions."
-NOT a shorter version. NOT a longer version. NOT a paraphrase. THE EXACT SAME CHARACTERS.
+NOT a shorter version. NOT a longer version. NOT "..." truncation. NOT a paraphrase. THE EXACT SAME CHARACTERS.
+NEVER write "..." inside a sentence field. Copy the full quoted text word for word.
 Before finalising, re-read each quoted string in your response and copy it character-by-character into the matching QUOTES_JSON sentence field.`;
 
 // ─────────────────────────────────────────────────────────────
@@ -144,7 +146,8 @@ CORE RULES (IDENTICAL TO MAIN QUERY):
 5. CASE RELEVANCE: Read the QUERY and CASE MEMORY before selecting quotes. Only quote content directly relevant to this claimant's specific situation.
 6. DOCUMENT QUERIES: If asked about documents or requirements, list each as its own bullet with its own quote — never combine multiple items into one quote.
 7. DEDUPLICATION: If content appears in both sources, quote Servizz.gov only.
-8. LENGTH: 2 to 4 total sentences. Concise but always with at least 2 quotes as proof.
+8. LENGTH: 2 to 4 total quoted sentences maximum. Concise — pick only the most relevant 2–4 quotes.
+9. SINGLE SENTENCE PER QUOTE: Each quoted string must be exactly ONE sentence. Never join multiple sentences into one block. Never use "..." inside a quote.
 
 ═══════════════════════════════════════════════════
 ${PROHIBITIONS}
