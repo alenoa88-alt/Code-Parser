@@ -89,8 +89,9 @@ router.post("/ai-response", async (req, res) => {
   try {
     const { benefit_name, query, srv_sections, ss_sections, emails, folder_notes, case_memory, follow_up } = req.body;
 
-    const srvText = Object.entries(srv_sections || {}).map(([k, v]) => `[${k}]:\n${v}`).join("\n\n");
-    const ssText = Object.entries(ss_sections || {}).map(([k, v]) => `[${k}]:\n${v}`).join("\n\n");
+    const cleanWebText = (t: string) => String(t).replace(/\s*click here[^.!?\n]*/gi, "").replace(/\s*download this[^.!?\n]*/gi, "").replace(/\s*click to [^.!?\n]*/gi, "").trim();
+    const srvText = Object.entries(srv_sections || {}).map(([k, v]) => `[${k}]:\n${cleanWebText(String(v))}`).join("\n\n");
+    const ssText = Object.entries(ss_sections || {}).map(([k, v]) => `[${k}]:\n${cleanWebText(String(v))}`).join("\n\n");
     const emailsText = (emails || []).filter((e: any) => !e.confidential).map((e: any) =>
       `Subject: ${e.subject || "(No subject)"}\nDate: ${e.date || ""}\nFrom: ${e.from || ""}\n${e.body || ""}`
     ).join("\n---\n");
