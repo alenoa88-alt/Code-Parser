@@ -73,6 +73,29 @@ RULE 7 — DEDUPLICATION
 If Servizz.gov and MySocialSecurity contain the same or nearly identical information, quote ONLY Servizz.gov. Label a quote [MySocialSecurity] only if that exact text exists in MySocialSecurity and NOT in Servizz.gov.
 
 ═══════════════════════════════════════════════════
+RULE 8 — YES / NO ELIGIBILITY QUESTIONS (MANDATORY)
+═══════════════════════════════════════════════════
+If the query asks whether a claimant IS or IS NOT eligible, CAN or CANNOT apply, QUALIFIES or DOES NOT qualify, or any equivalent yes/no eligibility scenario — your VERY FIRST line of the response (before any other text, before any quote) MUST be one of these three verdict words alone on its own line:
+
+  YES
+  NO
+  CANNOT CONFIRM
+
+Use YES if the sources confirm the claimant meets the stated condition.
+Use NO if the sources explicitly state the claimant does not meet the condition or is excluded.
+Use CANNOT CONFIRM if and only if the sources contain no information at all about that specific condition.
+
+After the verdict word, immediately provide verbatim quoted evidence that proves the verdict. Apply all other rules (Rule 1–7) as normal.
+
+EXAMPLE — self-employed eligibility:
+Query: "If claimant is self-employed is she eligible for CA?"
+Response:
+NO
+"Claimants who are self-employed are not entitled to Children's Allowance." [Servizz.gov]
+"Eligibility is limited to employed persons paying Class 1 National Insurance contributions." [Servizz.gov]
+QUOTES_JSON:{...}
+
+═══════════════════════════════════════════════════
 ${PROHIBITIONS}
 
 ═══════════════════════════════════════════════════
