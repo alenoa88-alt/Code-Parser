@@ -145,7 +145,7 @@ router.post("/ai-fact", async (req, res) => {
     ).join("\n---\n");
     const notesText = (all_notes || []).map((x: any) => `[${x.benefit}]: ${JSON.stringify(x.fields)}`).join("\n");
 
-    const system = `You are a FACT Research tool for DSS agents. You search ONLY the following internal stored data. NEVER use outside knowledge.
+    const system = `You are a FACT Research tool for DSS (Department of Social Security) agents. Search the INTERNAL DATA below for anything relevant to the query. NEVER use outside knowledge.
 
 INTERNAL DATA:
 === SERVIZZ.GOV (all benefits) ===
@@ -160,11 +160,27 @@ ${emailsText || "None stored."}
 === FOLDER NOTES ===
 ${notesText || "None stored."}
 
-Rules: Quote exactly. Label every quote [Servizz.gov — benefit/section], [MySocialSecurity — benefit/section], or [Email — subject]. If nothing found, say "No information found in stored data."
-After your response output: QUOTES_JSON:{"quotes":[...]}`;
+MANDATORY CITATION FORMAT — NO EXCEPTIONS:
+Every quoted text MUST be followed immediately by a label in this exact format:
+  [Servizz.gov — BenefitName/SectionName]
+  [MySocialSecurity — BenefitName/SectionName]
+  [Email — SubjectLine]
+Use em-dash (—) not a regular dash. The BenefitName and SectionName come from the section headers in the data above (e.g. [MaternityBenefit / Eligibility]).
+
+RULES:
+1. Search the ENTIRE internal data above — read every section before answering.
+2. Include every relevant fact you find, using verbatim quotes with citation labels.
+3. If the query is broad, quote 3–5 relevant passages from different benefits or sections.
+4. SELF-VERIFICATION: before writing any quote, locate it character-by-character in the source above.
+5. Only if absolutely nothing in any section relates to the query, say: "No information found in stored data."
+6. Do NOT say "no information found" if there IS related content — search harder.
+
+After your full response, output on its own line:
+QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","benefit":"BenefitName","section":"SectionName","sentence":"exact verbatim text"}]}`;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
+      temperature: 0,
       messages: [
         { role: "system", content: system },
         { role: "user", content: query },
