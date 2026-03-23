@@ -35,16 +35,20 @@ ${emailsText || "No non-confidential emails stored for this benefit."}
 ${notesText || "No folder notes stored for this benefit."}
 
 MANDATORY OUTPUT FORMAT — NO EXCEPTIONS:
-Your entire response MUST consist only of verbatim quotes from the sources, each enclosed in "double quotation marks" immediately followed by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine]. You may use very short connecting phrases between quotes (e.g. "According to Servizz.gov," or "Additionally,") but those connectors must contain ZERO factual content. Every single piece of factual information must be inside quotation marks with a source label. There must be NO plain sentences, NO paraphrased sentences, and NO unquoted factual claims anywhere in your response.
+Start with exactly ONE short plain sentence that reasons about or contextualises what the sources say — for example: "The sources outline specific conditions for this benefit." or "According to the stored information, two key eligibility points apply here." This reasoning sentence must contain ZERO specific facts (no amounts, ages, dates, categories, rates, or benefit names beyond what the agent already knows). It is a signpost only — it tells the agent how to read the quotes that follow.
 
-LENGTH LIMIT — ABSOLUTE: Your response must be exactly 4 to 5 sentences long. Never more. Stop after 5 sentences even if there is more relevant information in the sources. Choose the most relevant quotes to answer the query within this limit.
+Then follow with 3 to 4 verbatim quotes from the sources, each enclosed in "double quotation marks" immediately followed by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine]. You may use very short connecting phrases between quotes (e.g. "Additionally," or "The same source notes that") but those connectors must contain ZERO factual content. Every single piece of factual information must be inside quotation marks with a source label.
+
+LENGTH LIMIT — ABSOLUTE: Total response = 1 reasoning sentence + 3 to 4 quoted sentences = 4 to 5 sentences total. Never more, never fewer quotes than 3.
+
+MULTI-ASPECT RULE: The 3-4 quotes must cover DIFFERENT aspects (e.g. eligibility, condition, process, required documents). NEVER give only a single generic definition and stop. If the sources only contain a definition, find 2-3 other relevant facts from different parts of the source text.
 
 CORRECT EXAMPLE (this is how you must respond):
-"The A1 document confirms which social security legislation applies to the holder." [Servizz.gov] It is issued to confirm "that you are required to pay your social security contributions in Malta while working in another European Union (EU) member state." [Servizz.gov]
+The sources outline several conditions for this document. "The A1 document confirms which social security legislation applies to the holder." [Servizz.gov] It is issued to confirm "that you are required to pay your social security contributions in Malta while working in another European Union (EU) member state." [Servizz.gov] Additionally, "the document must be presented to the foreign institution upon request." [Servizz.gov]
 
 WRONG EXAMPLE (never do this):
-The A1 document confirms which social security legislation applies. It is typically required where an employed person has a connection to more than one EU country.
-(Wrong because sentences have no quotation marks and no source label.)
+"The Retirement Pension – Flat Rate (RP) - A flat-rate pension awarded to individuals who receive a Service Pension." [Servizz.gov]
+(Wrong: only one quote, no reasoning sentence, does not cover multiple aspects.)
 
 After your full response output a QUOTES_JSON block on its own line:
 QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","section":"SectionName","sentence":"exact sentence lifted"},{"id":"q2","source":"mysocial","section":"SectionName","sentence":"exact sentence lifted"}]}
