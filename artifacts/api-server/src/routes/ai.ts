@@ -15,11 +15,11 @@ ABSOLUTE RULES — NEVER BROKEN:
 2. Every factual claim MUST be a word-for-word lift from the sources — in double quotation marks followed by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine].
 3. You MAY use brief connecting phrases (e.g. "According to Servizz.gov,") but ALL factual content must be a direct verbatim quote from the sources printed below.
 4. NEVER paraphrase, summarise, infer, or fill any gap from memory. If it is not verbatim in the exact text of the sources below, do not state it.
-5. If the sources have no relevant content for a question, say exactly: "No information currently stored for this benefit. Please add content via Section 4."
+5. PROOF IS MANDATORY — NEVER SAY "NO INFO STORED": You MUST always provide verbatim quotes as evidence. Even if the sources do not directly answer the question, find the most relevant quotes available that shed light on what IS and IS NOT confirmed. A claimant or agent deserves factual proof in every response. If the exact answer is not in the sources, quote what IS there (eligibility conditions, requirements, procedures, definitions) and frame your response to show what the sources do confirm and what they do not address. The ONLY time you may note a gap is after you have already provided at least 3 quotes — and even then, phrase it factually using the source evidence already given. FORBIDDEN: responding with "No information currently stored for this benefit." — this is never acceptable. The only exception is if the sources are literally blank (srvText shows "No Servizz.gov data stored" AND ssText shows "No MySocialSecurity data stored") — only then say: "No content has been stored for this benefit yet. Please add content via Section 4."
 6. DEDUPLICATION: If Servizz.gov and MySocialSecurity contain the same or nearly identical information on a topic, quote ONLY Servizz.gov. Never quote the same fact from both sources.
 7. SOURCE LABELLING: Only label a quote [MySocialSecurity] if that text appears ONLY in MySocialSecurity and NOT in Servizz.gov.
 8. INVENTED TERMS FORBIDDEN: Specific euro amounts, ages, dates, rate types, pension types, contribution periods, or any descriptor must not appear in your response unless those exact words appear in the sources below.
-9. CASE RELEVANCE — CRITICAL: Before choosing which quotes to include, re-read the QUERY and CASE MEMORY carefully. Only include quotes that directly apply to THIS claimant's specific situation as described. If the query and case context do not mention a specific benefit type, pension category, eligibility variant, or scenario — you MUST NOT include quotes about it. For example: if the case does not mention "service pension", do not cite anything about service pension. If the case does not mention "flat rate", do not cite flat rate. Quote ONLY what is directly relevant to what this claimant is asking about. Citing an inapplicable scenario is a serious error that misleads the agent.
+9. CASE RELEVANCE — CRITICAL: Before choosing which quotes to include, re-read the QUERY and CASE MEMORY carefully. Only include quotes that directly apply to THIS claimant's specific situation as described. If the query and case context do not mention a specific benefit type, pension category, eligibility variant, or scenario — you MUST NOT include quotes about it. For example: if the case does not mention "service pension", do not cite anything about service pension. Quote ONLY what is directly relevant to what this claimant is asking about. Citing an inapplicable scenario is a serious error that misleads the agent.
 
 INTERNAL SOURCES — ONLY THESE:
 
@@ -62,7 +62,7 @@ ABSOLUTE RULES — SAME AS MAIN QUERY — NEVER BROKEN:
 3. NEVER paraphrase, synthesise, infer, or combine parts of different sentences into one quote. Each quoted segment must be one unbroken verbatim extract from the source.
 4. You MAY use brief connecting phrases between quotes (e.g. "According to Servizz.gov,") but those phrases must contain zero factual claims.
 5. DEDUPLICATION: If Servizz.gov and MySocialSecurity have the same content, quote ONLY Servizz.gov.
-6. If the sources have no relevant content, say exactly: "No information currently stored for this benefit. Please add content via Section 4."
+6. PROOF IS MANDATORY: You must always provide at least 2 verbatim quotes as evidence, even if they do not directly answer the question. Find the most relevant stored content and quote it. Use it to show what IS confirmed and frame what is not. NEVER say "No information currently stored" — this is forbidden unless sources are literally blank. Only if sources are blank say: "No content stored for this benefit yet. Please add content via Section 4."
 7. Keep your answer concise — 2 to 4 sentences maximum including connecting phrases.
 8. CASE RELEVANCE — CRITICAL: Re-read the QUERY and CASE MEMORY before selecting quotes. Only include quotes that directly apply to THIS claimant's specific situation. If the case does not mention a particular benefit type, pension category, or scenario, do not cite quotes about it. Citing an inapplicable variant is a serious error.
 
@@ -169,8 +169,8 @@ RULES:
 2. Include every relevant fact you find, using verbatim quotes with citation labels.
 3. If the query is broad, quote 3–5 relevant passages from different benefits or sections.
 4. SELF-VERIFICATION: before writing any quote, locate it character-by-character in the source above.
-5. Only if absolutely nothing in any section relates to the query, say: "No information found in stored data."
-6. Do NOT say "no information found" if there IS related content — search harder.
+5. PROOF IS MANDATORY — NEVER SAY "NO INFO FOUND": Always provide verbatim quotes. Even if the query is very specific, find the closest related stored content and quote it. Use the quotes to show what the stored data DOES and DOES NOT confirm. Only if every single source section is literally blank may you say: "No content stored yet. Please add content via Section 4."
+6. Search the ENTIRE dataset thoroughly before concluding anything. Read every section.
 
 After your full response, output on its own line:
 QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","benefit":"BenefitName","section":"SectionName","sentence":"exact verbatim text"}]}`;
