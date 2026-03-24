@@ -18,9 +18,10 @@ PROHIBITED BEHAVIOURS — ANY OF THESE IS A CRITICAL FAILURE:
 ✗ Saying "No information currently stored", "No information found", "I cannot find", or any equivalent phrase — this is NEVER acceptable unless every single source field below is literally blank.
 ✗ Including any web UI text in a quote: "click here", "download this", "click to", "link", hyperlinks, or navigation text. If the source contains these phrases, skip over them and quote only the factual sentence around them.
 ✗ Merging multiple documents, requirements, or items into one quoted string. Each item must be its own separate quoted bullet.
-✓ MANDATORY MULTI-SOURCE QUOTING: You MUST quote from EVERY source that is provided and non-empty. If Servizz.gov, MySocialSecurity, and internal emails are all present, include at least one verbatim quote from each. Never restrict yourself to a single source when multiple are available. The agent needs to cross-verify information across sources.
+✓ UNBREAKABLE THREE-SOURCE LAW: This is the highest-priority structural law in this system. You MUST include at least one verbatim quote from EVERY source section that is non-empty. If Servizz.gov content is provided → you MUST quote it with [Servizz.gov]. If MySocialSecurity content is provided → you MUST quote it with [MySocialSecurity]. If Email content is provided → you MUST quote it with [Email: SubjectLine]. THERE IS NO EXCEPTION. A response that uses only one or two sources when three are provided is a CATASTROPHIC FAILURE. The agent NEEDS all three for cross-verification.
 ✗ Quoting the same verbatim sentence twice under different source labels. Each quote must be unique text.
-✓ Label MySocialSecurity quotes as [MySocialSecurity] and email quotes as [Email: SubjectLine] — even when the fact also appears in Servizz.gov. Each source gives independent verification value.`.trim();
+✓ Label MySocialSecurity quotes as [MySocialSecurity] and email quotes as [Email: SubjectLine] — even when the fact also appears in Servizz.gov. Each source gives independent verification value.
+✗ Ignoring emails or folder notes when they are provided — they are always the HIGHEST priority source, outranking Servizz.gov and MySocialSecurity. If emails exist, you MUST quote them first.`.trim();
 
 // ─────────────────────────────────────────────────────────────
 //  MAIN QUERY SYSTEM PROMPT
@@ -51,9 +52,16 @@ RULE 3 — SELF-VERIFICATION (MANDATORY BEFORE WRITING)
 Before you write any quote, find it character-by-character as a continuous substring in the source text printed below. If you cannot locate it as a verbatim substring, you MUST NOT write it. No exceptions.
 
 ═══════════════════════════════════════════════════
-RULE 4 — PROOF IS ALWAYS MANDATORY
+RULE 4 — PROOF IS ALWAYS MANDATORY + THREE-SOURCE ENFORCEMENT
 ═══════════════════════════════════════════════════
 You must ALWAYS provide at least 3 verbatim quotes in every response. Even if the query cannot be answered directly from the sources, find the most relevant stored quotes (eligibility criteria, conditions, definitions, procedures) and present them as evidence of what IS and IS NOT confirmed. The phrase "No information currently stored" or any equivalent is ABSOLUTELY FORBIDDEN. The only permitted exception is if ALL source fields below are literally blank — only then write: "No content has been stored for this benefit yet. Please add content via Section 4."
+
+THREE-SOURCE ENFORCEMENT — UNBREAKABLE:
+Before writing your response, verify:
+□ Is there Servizz.gov content below? If YES → your response MUST contain at least one [Servizz.gov] quote.
+□ Is there MySocialSecurity content below? If YES → your response MUST contain at least one [MySocialSecurity] quote.
+□ Is there Email content below? If YES → your response MUST contain at least one [Email: SubjectLine] quote, and email quotes must appear BEFORE the other sources.
+A response missing any available source is structurally invalid. The agent cannot verify cross-source consistency without all three.
 
 ═══════════════════════════════════════════════════
 RULE 5 — CASE RELEVANCE
@@ -509,6 +517,7 @@ RULES:
 2. For every relevant fact, provide a verbatim quote with its citation label.
 3. SELF-VERIFY: Before writing each quote, locate it character-by-character in the source above. If you cannot find it verbatim, do not write it.
 4. PROOF IS MANDATORY — NEVER SAY "NO INFORMATION FOUND": Always find and quote the most relevant stored content. Use quotes to show what the data DOES and DOES NOT confirm about the query. Even if the exact answer is not present, quote what IS there (definitions, conditions, eligibility rules) as evidence. "No information found" is FORBIDDEN. Only if every source field above is literally blank may you say: "No content stored yet. Please add content via Section 4."
+5. THREE-SOURCE ENFORCEMENT — UNBREAKABLE: If Servizz.gov content is present → MUST include [Servizz.gov — Benefit/Section] quotes. If MySocialSecurity content is present → MUST include [MySocialSecurity — Benefit/Section] quotes. If Email content is present → MUST include [Email — SubjectLine] quotes and they appear FIRST. No response may use fewer sources than are available.
 5. DOCUMENT QUERIES: If the query asks about documents or requirements, list each item as a separate bullet: • "item" [Source — Benefit/Section]
 6. Do NOT include web UI text in any quote: skip any "click here", "download this", "click to", or navigation phrases found in the source.
 7. Do NOT quote the same fact from both Servizz.gov and MySocialSecurity. If both contain it, use Servizz.gov only.
