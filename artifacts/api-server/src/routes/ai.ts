@@ -499,7 +499,7 @@ router.post("/ai-search", async (req, res) => {
       parts.push(`text=${String(item.text || "").slice(0, 600)}`);
       return parts.join(" | ");
     }).join("\n");
-    const system = `You are a semantic search assistant for a government DSS (Department of Social Security) internal records system. Given a search query and a list of items (emails, notes, or templates), return only the genuinely relevant ones.\n\nITEMS:\n${itemsText}\n\nRespond with only valid JSON in this exact format:\n{"results":[{"id":"item_id","score":85,"reason":"one short sentence explaining relevance"}]}\n\nRules: score 0-100 (higher=more relevant), only include items with score >= 35, sort by score descending, max 15 results, reason must be 12 words or fewer, base relevance strictly on the item content listed above.`;
+    const system = `You are a semantic search assistant for a government DSS (Department of Social Security) internal records system. Given a search query and a list of items (emails, notes, or templates), return only the genuinely relevant ones.\n\nITEMS:\n${itemsText}\n\nRespond with only valid JSON in this exact format:\n{"results":[{"id":"item_id","score":85,"reason":"one short sentence explaining relevance"}]}\n\nRules: score 0-100 (higher=more relevant), only include items with score >= 15, sort by score descending, max 20 results, reason must be 12 words or fewer, base relevance strictly on the item content listed above. Be inclusive — if the item is even partly related to the query, include it with a lower score rather than omitting it.`;
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       temperature: 0,
