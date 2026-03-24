@@ -290,6 +290,10 @@ router.post("/ai-response", async (req, res) => {
       return false;
     };
 
+    // Strip section headers like "[EligibilityCriteria]:\n" from a sentence
+    const cleanSentence = (s: string): string =>
+      s.replace(/^\[[^\]]+\]:\s*/g, "").replace(/\s+/g, " ").trim();
+
     // Find best real sentence from a sentence list that matches the surrounding context
     const findBestRealSentence = (
       fakeQuote: string,
@@ -304,11 +308,13 @@ router.post("/ai-response", async (req, res) => {
       let bestScore = 0;
       let bestSentence: string | null = null;
       for (const s of sentences) {
-        const sl = s.toLowerCase();
+        const cleaned = cleanSentence(s);
+        if (cleaned.length < 15) continue; // skip pure headers
+        const sl = cleaned.toLowerCase();
         const score = keywords.filter(w => sl.includes(w)).length;
         if (score > bestScore) {
           bestScore = score;
-          bestSentence = s;
+          bestSentence = cleaned;
         }
       }
       // Require at least 3 keyword hits to use as replacement
