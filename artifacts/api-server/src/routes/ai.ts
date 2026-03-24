@@ -247,7 +247,7 @@ router.post("/ai-response", async (req, res) => {
     const fullText = completion.choices[0]?.message?.content || "";
     let quotes: any[] = [];
     const qjIdx = fullText.lastIndexOf("QUOTES_JSON:");
-    const responseText = qjIdx !== -1 ? fullText.slice(0, qjIdx).trim() : fullText.trim();
+    const rawResponseText = qjIdx !== -1 ? fullText.slice(0, qjIdx).trim() : fullText.trim();
     if (qjIdx !== -1) {
       try {
         const jsonStr = fullText.slice(qjIdx + "QUOTES_JSON:".length).trim();
@@ -255,7 +255,38 @@ router.post("/ai-response", async (req, res) => {
         quotes = Array.isArray(parsed.quotes) ? parsed.quotes : [];
       } catch (_) {}
     }
-    res.json({ response: responseText, quotes });
+
+    // ── SERVER-SIDE QUOTE VALIDATION ──────────────────────────────
+    // Strip any "quoted text" [Source] that cannot be found verbatim
+    // in the actual source text — prevents hallucinated quotes ever
+    // reaching the frontend.
+    const srvLower = srvText.toLowerCase();
+    const ssLower = ssText.toLowerCase();
+    const emailsLower = emailsText.toLowerCase();
+
+    const quoteExistsInSources = (q: string): boolean => {
+      const ql = q.trim().toLowerCase();
+      if (ql.length < 8) return true;
+      if (srvLower.includes(ql) || ssLower.includes(ql) || emailsLower.includes(ql)) return true;
+      for (const len of [60, 45, 30, 20, 15]) {
+        const anchor = ql.slice(0, len);
+        if (anchor.length < 10) continue;
+        if (srvLower.includes(anchor) || ssLower.includes(anchor) || emailsLower.includes(anchor)) return true;
+      }
+      return false;
+    };
+
+    const CITE_RE = /"([^"]{5,400})"\s*\[(Servizz\.gov|MySocialSecurity|Email:[^\]]*?)\]/g;
+    const strippedList: string[] = [];
+    const responseText = rawResponseText.replace(CITE_RE, (match, quotedText) => {
+      if (quoteExistsInSources(quotedText)) return match;
+      strippedList.push(quotedText.slice(0, 60));
+      return `[⚠ quote not found in source — removed]`;
+    });
+
+    const verifiedQuotes = quotes.filter((q: any) => quoteExistsInSources(q.sentence || ""));
+
+    res.json({ response: responseText, quotes: verifiedQuotes, stripped: strippedList });
   } catch (e: any) {
     res.status(500).json({ error: e.message || "AI error" });
   }
