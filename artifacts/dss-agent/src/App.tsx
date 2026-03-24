@@ -172,21 +172,24 @@ const SourceConfirmPanel=()=>{
   const{qText,src,srcLabel,srcType}=activeFactQuote;
   let sourceItem:any=null;
   if(src==="servizz"){
-    const[ben,...secParts]=srcLabel.split("/").map((s:string)=>s.trim());
+    const raw=srcLabel.replace(/^Servizz\.gov\s*[\u2014\-\/:\s]+/i,"").trim();
+    const[ben,...secParts]=raw.split("/").map((s:string)=>s.trim());
     const sec=secParts.join("/").trim();
-    sourceItem=aiData.allSrv.find((x:any)=>x.benefit===ben&&x.section===sec)||aiData.allSrv.find((x:any)=>x.benefit.toLowerCase()===ben?.toLowerCase())||aiData.allSrv.find((x:any)=>x.text&&x.text.toLowerCase().includes(qText.toLowerCase()));
+    sourceItem=(ben&&sec?aiData.allSrv.find((x:any)=>x.benefit===ben&&x.section===sec):null)||(ben&&sec?aiData.allSrv.find((x:any)=>x.benefit.toLowerCase()===ben.toLowerCase()&&x.section.toLowerCase()===sec.toLowerCase()):null)||(ben?aiData.allSrv.find((x:any)=>x.benefit.toLowerCase()===ben.toLowerCase()):null)||aiData.allSrv.find((x:any)=>x.text&&x.text.toLowerCase().includes(qText.toLowerCase()));
   }else if(src==="mysocial"){
-    const[ben,...secParts]=srcLabel.split("/").map((s:string)=>s.trim());
+    const raw=srcLabel.replace(/^MySocialSecurity\s*[\u2014\-\/:\s]+/i,"").trim();
+    const[ben,...secParts]=raw.split("/").map((s:string)=>s.trim());
     const sec=secParts.join("/").trim();
-    sourceItem=aiData.allSs.find((x:any)=>x.benefit===ben&&x.section===sec)||aiData.allSs.find((x:any)=>x.benefit.toLowerCase()===ben?.toLowerCase())||aiData.allSs.find((x:any)=>x.text&&x.text.toLowerCase().includes(qText.toLowerCase()));
+    sourceItem=(ben&&sec?aiData.allSs.find((x:any)=>x.benefit===ben&&x.section===sec):null)||(ben&&sec?aiData.allSs.find((x:any)=>x.benefit.toLowerCase()===ben.toLowerCase()&&x.section.toLowerCase()===sec.toLowerCase()):null)||(ben?aiData.allSs.find((x:any)=>x.benefit.toLowerCase()===ben.toLowerCase()):null)||aiData.allSs.find((x:any)=>x.text&&x.text.toLowerCase().includes(qText.toLowerCase()));
   }else{
-    sourceItem=aiData.allEmails.find((e:any)=>e.subject===srcLabel||(e.subject&&e.subject.includes(srcLabel)))||(aiData.allEmails.find((e:any)=>e.body&&e.body.toLowerCase().includes(qText.toLowerCase())));
+    const subjectRaw=srcLabel.replace(/^Email\s*[\u2014\-\/:\s]+/i,"").trim();
+    sourceItem=aiData.allEmails.find((e:any)=>e.subject===subjectRaw)||aiData.allEmails.find((e:any)=>e.subject&&e.subject.toLowerCase()===subjectRaw.toLowerCase())||aiData.allEmails.find((e:any)=>e.subject===srcLabel||(e.subject&&e.subject.includes(srcLabel)))||aiData.allEmails.find((e:any)=>e.body&&e.body.toLowerCase().includes(qText.toLowerCase()));
   }
   const text=sourceItem?(sourceItem.text||sourceItem.body||""):"";
   const ql=qText.toLowerCase();
   const parts:any[]=[];let rem=text;
   while(rem.length>0){const idx=rem.toLowerCase().indexOf(ql);if(idx===-1){parts.push({t:rem,hl:false});break;}if(idx>0)parts.push({t:rem.slice(0,idx),hl:false});parts.push({t:rem.slice(idx,idx+qText.length),hl:true});rem=rem.slice(idx+qText.length);}
-  const srcColor=src==="servizz"?"#4fc1ff":src==="mysocial"?"#c586c0":"rgba(0,200,100,0.9)";
+  const srcColor=src==="servizz"?"rgba(230,140,0,0.9)":src==="mysocial"?"rgba(70,140,255,0.9)":"rgba(0,180,80,0.9)";
   return React.createElement("div",{ref:sourcePanelRef,style:{background:"#141414",borderTop:"2px solid rgba(86,156,214,0.4)",padding:"8px 12px",flexShrink:0,maxHeight:220,overflowY:"auto"}},
     React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}},
       React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
