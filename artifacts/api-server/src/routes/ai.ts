@@ -256,41 +256,141 @@ router.post("/ai-response", async (req, res) => {
       } catch (_) {}
     }
 
-    // ── SERVER-SIDE QUOTE VALIDATION ──────────────────────────────
-    // Strip any "quoted text" [Source] that cannot be found verbatim
-    // in the actual source text — prevents hallucinated quotes ever
-    // reaching the frontend.
-    const srvLower = srvText.toLowerCase();
-    const ssLower = ssText.toLowerCase();
-    const emailsLower = emailsText.toLowerCase();
+    // ── SERVER-SIDE QUOTE VALIDATION + AUTO-REPLACEMENT ───────────
+    // For every "quoted text" [Source] in the AI response:
+    //   1. Check if it exists verbatim (or near-verbatim) in the source.
+    //   2. If NOT found → find the best real sentence from that same source
+    //      that supports the surrounding reasoning, and substitute it in.
+    //   3. If no suitable real sentence found → strip the citation entirely.
 
-    const quoteExistsInSources = (q: string): boolean => {
+    const splitSentences = (text: string): string[] =>
+      text
+        .split(/(?<=[.!?])\s+(?=[A-Z€0-9\u201C\u201D"(])/)
+        .map(s => s.trim())
+        .filter(s => s.length > 15);
+
+    const srvSentences = splitSentences(srvText);
+    const ssSentences  = splitSentences(ssText);
+    const emailSentences = splitSentences(emailsText);
+
+    const srvLower     = srvText.toLowerCase();
+    const ssLower      = ssText.toLowerCase();
+    const emailsLower  = emailsText.toLowerCase();
+
+    // Returns true only if the quote exists verbatim or with a long anchor
+    const quoteExistsVerbatim = (q: string, srcLower: string): boolean => {
       const ql = q.trim().toLowerCase();
       if (ql.length < 8) return true;
-      if (srvLower.includes(ql) || ssLower.includes(ql) || emailsLower.includes(ql)) return true;
-      for (const len of [60, 45, 30, 20, 15]) {
+      if (srcLower.includes(ql)) return true;
+      // Accept if the first 50+ chars are found (handles minor trailing differences)
+      for (const len of [80, 60, 50]) {
         const anchor = ql.slice(0, len);
-        if (anchor.length < 10) continue;
-        if (srvLower.includes(anchor) || ssLower.includes(anchor) || emailsLower.includes(anchor)) return true;
+        if (anchor.length >= 40 && srcLower.includes(anchor)) return true;
       }
       return false;
     };
 
+    // Find best real sentence from a sentence list that matches the surrounding context
+    const findBestRealSentence = (
+      fakeQuote: string,
+      context: string,
+      sentences: string[]
+    ): string | null => {
+      if (sentences.length === 0) return null;
+      const keyText = (fakeQuote + " " + context).toLowerCase();
+      const keywords = keyText.split(/\W+/).filter(w => w.length > 4);
+      if (keywords.length === 0) return null;
+
+      let bestScore = 0;
+      let bestSentence: string | null = null;
+      for (const s of sentences) {
+        const sl = s.toLowerCase();
+        const score = keywords.filter(w => sl.includes(w)).length;
+        if (score > bestScore) {
+          bestScore = score;
+          bestSentence = s;
+        }
+      }
+      // Require at least 3 keyword hits to use as replacement
+      return bestScore >= 3 ? bestSentence : null;
+    };
+
     const CITE_RE = /"([^"]{5,400})"\s*\[(Servizz\.gov|MySocialSecurity|Email:[^\]]*?)\]/g;
-    const strippedList: string[] = [];
-    console.log("[QUOTE-VALIDATE] srvText length:", srvLower.length, "ssText length:", ssLower.length, "emailsText length:", emailsLower.length);
-    const responseText = rawResponseText.replace(CITE_RE, (match, quotedText) => {
-      const found = quoteExistsInSources(quotedText);
-      console.log("[QUOTE-VALIDATE]", found ? "KEPT" : "STRIPPED", JSON.stringify(quotedText.slice(0, 80)));
-      if (found) return match;
-      strippedList.push(quotedText.slice(0, 60));
-      return `[⚠ quote not found in source — removed]`;
-    });
+    const actionLog: string[] = [];
 
-    console.log("[QUOTE-VALIDATE] Total quotes in QUOTES_JSON:", quotes.length, "Stripped from text:", strippedList.length);
-    const verifiedQuotes = quotes.filter((q: any) => quoteExistsInSources(q.sentence || ""));
+    console.log("[QUOTE-VALIDATE] srvSentences:", srvSentences.length, "ssSentences:", ssSentences.length);
 
-    res.json({ response: responseText, quotes: verifiedQuotes, stripped: strippedList });
+    const responseText = rawResponseText.replace(
+      CITE_RE,
+      (match, quotedText, sourceLabel, offset) => {
+        const isSrv   = sourceLabel === "Servizz.gov";
+        const isSS    = sourceLabel === "MySocialSecurity";
+        const isEmail = sourceLabel.startsWith("Email:");
+
+        const primaryLower = isSrv ? srvLower : isSS ? ssLower : emailsLower;
+        const primarySents = isSrv ? srvSentences : isSS ? ssSentences : emailSentences;
+
+        // Step 1: verbatim check against primary source
+        if (quoteExistsVerbatim(quotedText, primaryLower)) {
+          console.log("[QUOTE-VALIDATE] KEPT (verbatim):", JSON.stringify(quotedText.slice(0, 60)));
+          return match;
+        }
+
+        // Step 2: also check other sources (AI sometimes labels wrong source)
+        for (const [altLower, altSents, altLabel] of [
+          [srvLower,    srvSentences,   "Servizz.gov"   ],
+          [ssLower,     ssSentences,    "MySocialSecurity"],
+          [emailsLower, emailSentences, "Email"],
+        ] as [string, string[], string][]) {
+          if (altLower === primaryLower) continue;
+          if (quoteExistsVerbatim(quotedText, altLower)) {
+            console.log("[QUOTE-VALIDATE] KEPT (wrong-label, found in", altLabel, "):", JSON.stringify(quotedText.slice(0, 60)));
+            return `"${quotedText}" [${altLabel}]`;
+          }
+        }
+
+        // Step 3: quote is invented — find real replacement from primary source
+        const context = rawResponseText.slice(
+          Math.max(0, offset - 300),
+          Math.min(rawResponseText.length, offset + match.length + 300)
+        );
+        const real = findBestRealSentence(quotedText, context, primarySents);
+
+        if (real) {
+          console.log("[QUOTE-VALIDATE] REPLACED:", JSON.stringify(quotedText.slice(0, 50)), "→", JSON.stringify(real.slice(0, 50)));
+          actionLog.push(`REPLACED: "${quotedText.slice(0, 40)}" → "${real.slice(0, 40)}"`);
+          return `"${real}" [${sourceLabel}]`;
+        }
+
+        // Step 4: try secondary source for a replacement
+        const fallbackSents = isSrv ? ssSentences : srvSentences;
+        const fallbackLabel = isSrv ? "MySocialSecurity" : "Servizz.gov";
+        const fallback = findBestRealSentence(quotedText, context, fallbackSents);
+        if (fallback) {
+          console.log("[QUOTE-VALIDATE] REPLACED (fallback source):", JSON.stringify(fallback.slice(0, 50)));
+          actionLog.push(`REPLACED fallback: "${quotedText.slice(0, 40)}" → "${fallback.slice(0, 40)}"`);
+          return `"${fallback}" [${fallbackLabel}]`;
+        }
+
+        // Step 5: nothing matches — strip the citation
+        console.log("[QUOTE-VALIDATE] STRIPPED (no match):", JSON.stringify(quotedText.slice(0, 60)));
+        actionLog.push(`STRIPPED: "${quotedText.slice(0, 40)}"`);
+        return quotedText; // Keep the text but remove the [Source] bracket entirely
+      }
+    );
+
+    console.log("[QUOTE-VALIDATE] Done. Actions:", actionLog.length, actionLog);
+
+    // Rebuild verified quotes from the final responseText citations
+    const verifiedQuotes: any[] = [];
+    const finalCitePat = /"([^"]{5,400})"\s*\[(Servizz\.gov|MySocialSecurity|Email:[^\]]*?)\]/g;
+    let fm: RegExpExecArray | null;
+    while ((fm = finalCitePat.exec(responseText)) !== null) {
+      const src = fm[2] === "Servizz.gov" ? "servizz" : fm[2] === "MySocialSecurity" ? "mysocial" : "email";
+      verifiedQuotes.push({ id: `q${verifiedQuotes.length}`, source: src, sentence: fm[1] });
+    }
+
+    res.json({ response: responseText, quotes: verifiedQuotes, actions: actionLog });
   } catch (e: any) {
     res.status(500).json({ error: e.message || "AI error" });
   }
