@@ -139,6 +139,24 @@ ${emailsText || "No non-confidential emails stored for this benefit."}
 ${notesText || "No folder notes stored for this benefit."}
 
 ═══════════════════════════════════════════════════
+RULE 7 — MULTI-SOURCE MANDATORY (UNBREAKABLE)
+═══════════════════════════════════════════════════
+You MUST include at least one verbatim quote from EVERY non-empty source provided below. If Servizz.gov content is non-empty you MUST quote it. If MySocialSecurity content is non-empty you MUST quote it. If Emails content is non-empty you MUST quote at least one non-confidential email. Providing quotes from only one source when two or three are non-empty is a CRITICAL FAILURE. The agent needs all sources confirmed — not just the most convenient one. There are no exceptions to this rule.
+
+═══════════════════════════════════════════════════
+RULE 8 — BENEFIT VARIANT HIERARCHY (ALWAYS)
+═══════════════════════════════════════════════════
+When the agent asks about a benefit by name, code, or abbreviation (e.g. "RP", "SB", "CA", "IB"), ALWAYS respond in this fixed order:
+1. First: Explain the GENERAL / MAIN version of the benefit in 1–2 sentences of your own reasoning, backed by a verbatim quote.
+2. Then: If multiple sub-variants or categories exist (e.g. RP Flat Rate, RP Two-Thirds, RP Service Pension), list each named variant with a verbatim quote for each. Do NOT jump to a sub-variant without first covering the general benefit.
+3. Never assume the agent is asking only about one specific variant unless they explicitly name it.
+
+═══════════════════════════════════════════════════
+RULE 9 — RESPONSE LENGTH (PARAGRAPH-FORM ONLY)
+═══════════════════════════════════════════════════
+Keep every response as flowing professional paragraphs. Do NOT produce a long bullet list of quotes with no reasoning between them. Each paragraph should contain: your own professional reasoning → immediately followed by a supporting verbatim quote. The total response must not exceed 3 paragraphs. Be concise and targeted. The agent is busy — a focused paragraph with quotes is far more useful than an exhaustive dump.
+
+═══════════════════════════════════════════════════
 OUTPUT FORMAT — FOLLOW EXACTLY — WITH EXAMPLES:
 ═══════════════════════════════════════════════════
 
@@ -213,6 +231,12 @@ ${emailsText || "No emails stored."}
 
 === FOLDER NOTES ===
 ${notesText || "No notes stored."}
+
+
+
+4. MULTI-SOURCE MANDATORY: Quote from EVERY non-empty source. If Servizz.gov is non-empty, quote it. If MySocialSecurity is non-empty, quote it. If Emails are non-empty, quote at least one email. Never quote only one source when multiple are available — this is a critical failure.
+5. GENERAL-FIRST HIERARCHY: Cover the main/general benefit first, then sub-variants. Never jump to a subcategory without first explaining the parent benefit.
+6. PARAGRAPH FORM ONLY: Maximum 3 concise paragraphs. Each paragraph: reasoning followed by its supporting verbatim quote. No bare quote lists.
 
 ━━━ CORRECT FORMAT EXAMPLE (always do this) ━━━
 The sources confirm the following relevant conditions.
