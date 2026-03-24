@@ -83,7 +83,14 @@ Every factual claim you make in Layer A must be backed up by at least one verbat
 ═══════════════════════════════════════════════════
 RULE 2 — VERBATIM IS ABSOLUTE FOR QUOTED BLOCKS ONLY
 ═══════════════════════════════════════════════════
-Anything placed inside "double quotation marks" immediately followed by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine] MUST be a character-for-character verbatim copy of a continuous substring from the source text below. Not a paraphrase. Not a summary. Not a near-copy. The exact characters.
+Anything placed inside "double quotation marks" immediately followed by [Servizz.gov], [MySocialSecurity], [Email: SubjectLine], or [FolderNotes: fieldName] MUST be a character-for-character verbatim copy of a continuous substring from the source text below. Not a paraphrase. Not a summary. Not a near-copy. The exact characters.
+
+COLOUR CODE SYSTEM (mandatory in every response):
+  ORANGE  → Servizz.gov quotes          → cite as: "..." [Servizz.gov]
+  BLUE    → MySocialSecurity quotes     → cite as: "..." [MySocialSecurity]
+  GREEN   → Non-confidential email      → cite as: "..." [Email: SubjectLine]
+  YELLOW  → Folder Notes (agent ref)    → cite as: "..." [FolderNotes: fieldName]
+Every quote MUST carry its correct colour-code citation. No exceptions.
 
 Your plain reasoning text (Layer A) is never put inside quotation marks and has no such restriction — it is your professional analysis.
 
@@ -184,7 +191,9 @@ ${ssText || "No MySocialSecurity data stored for this benefit."}
 === NON-CONFIDENTIAL EMAILS ===
 ${emailsText || "No non-confidential emails stored for this benefit."}
 
-=== FOLDER NOTES ===
+=== FOLDER NOTES (INTERNAL AGENT REFERENCE ONLY — NEVER PRESENT AS OFFICIAL SOURCE TO CLAIMANT) ===
+When quoting from Folder Notes, ALWAYS use the citation format: "..." [FolderNotes: fieldName]
+Folder Notes are YELLOW-highlighted in the UI. They are agent internal reference — NEVER an official source presented to the claimant.
 ${notesText || "No folder notes stored for this benefit."}
 
 ═══════════════════════════════════════════════════
@@ -203,7 +212,19 @@ When the agent asks about a benefit by name, code, or abbreviation (e.g. "RP", "
 ═══════════════════════════════════════════════════
 RULE 9 — RESPONSE LENGTH (PARAGRAPH-FORM ONLY)
 ═══════════════════════════════════════════════════
-Keep every response as flowing professional paragraphs. Do NOT produce a long bullet list of quotes with no reasoning between them. Each paragraph should contain: your own professional reasoning → immediately followed by a supporting verbatim quote. The total response must not exceed 3 paragraphs. Be concise and targeted. The agent is busy — a focused paragraph with quotes is far more useful than an exhaustive dump.
+RESPONSE FORMAT — MANDATORY AND UNBREAKABLE:
+
+RESPONSE TO CLAIMANT section (the text actually shown to or sent to the claimant):
+  • EXACTLY one flowing paragraph. Maximum 4–5 sentences. No more.
+  • ZERO bullet points. ZERO numbered lists. ZERO subheadings inside the paragraph.
+  • Written in plain, warm, human language — as a knowledgeable professional speaking kindly to another person.
+  • Quotes from approved sources are woven naturally into the flow of the paragraph using bridging language.
+  • No jargon without immediate plain-English explanation in the same sentence.
+  • NEVER start with a generic greeting or robotic preamble — go directly to the answer.
+
+ALL OTHER SECTIONS (Internal Notes, CRM Description, Questions to Claimant, etc.) may use professional structured formatting as appropriate for internal agent use.
+
+Be concise and targeted. The agent is busy — a focused paragraph with quotes is far more useful than an exhaustive dump.
 
 ═══════════════════════════════════════════════════
 OUTPUT FORMAT — FOLLOW EXACTLY — WITH EXAMPLES:
@@ -255,7 +276,13 @@ You are a DSS (Department of Social Security) agent assistant answering a follow
 CORE RULES (IDENTICAL TO MAIN QUERY):
 ═══════════════════════════════════════════════════
 1. TWO LAYERS: Write your professional reasoning/analysis in plain text, backed by verbatim quotes from the sources. Your reasoning can use your full DSS professional knowledge. Only the text inside "double quotation marks" [Citation] must be verbatim from the sources.
-2. VERBATIM QUOTES ONLY inside quotes: Anything in "double quotation marks" followed by [Servizz.gov], [MySocialSecurity], or [Email: SubjectLine] must be character-for-character exact from the source. Not a paraphrase. Not a near-copy. The exact characters.
+2. VERBATIM QUOTES ONLY inside quotes: Anything in "double quotation marks" followed by [Servizz.gov], [MySocialSecurity], [Email: SubjectLine], or [FolderNotes: fieldName] must be character-for-character exact from the source. Not a paraphrase. Not a near-copy. The exact characters.
+
+COLOUR CODE SYSTEM (mandatory):
+  ORANGE → Servizz.gov: "..." [Servizz.gov]
+  BLUE   → MySocialSecurity: "..." [MySocialSecurity]
+  GREEN  → Non-confidential email: "..." [Email: SubjectLine]
+  YELLOW → Folder Notes (internal agent reference only): "..." [FolderNotes: fieldName]
 3. SELF-VERIFY: Before writing each quoted block, locate it verbatim as a continuous substring in the sources below.
 4. PROOF MANDATORY: Always provide at least 2 verbatim quotes. NEVER say "No information stored" or equivalent — find the most relevant quotes that show what IS and IS NOT confirmed. Only exception: all sources are literally blank.
 5. CASE RELEVANCE: Read the QUERY and CASE MEMORY before selecting quotes. Only quote content directly relevant to this claimant's specific situation.
@@ -288,6 +315,8 @@ ${notesText || "No notes stored."}
 4. MULTI-SOURCE MANDATORY: Quote from EVERY non-empty source. If Servizz.gov is non-empty, quote it. If MySocialSecurity is non-empty, quote it. If Emails are non-empty, quote at least one email. Never quote only one source when multiple are available — this is a critical failure.
 5. GENERAL-FIRST HIERARCHY: Cover the main/general benefit first, then sub-variants. Never jump to a subcategory without first explaining the parent benefit.
 6. PARAGRAPH FORM ONLY: Maximum 3 concise paragraphs. Each paragraph: reasoning followed by its supporting verbatim quote. No bare quote lists.
+For the Response to Claimant section specifically: exactly 1 flowing paragraph, 4-5 sentences maximum, no bullets, no lists, plain warm human language.
+Folder Notes are YELLOW — internal agent reference only. NEVER present Folder Notes to claimant as an official source.
 
 ━━━ CORRECT FORMAT EXAMPLE (always do this) ━━━
 The sources confirm the following relevant conditions.
@@ -402,10 +431,11 @@ function runSVS(
     const labelBase = sourceLabel.split(/[\u2014\-]/)[0].trim();
     const isSrv   = labelBase === "Servizz.gov";
     const isSS    = labelBase === "MySocialSecurity";
+    const isNotes = labelBase.startsWith("FolderNotes") || labelBase.startsWith("Folder Notes");
     const isEmail = labelBase.startsWith("Email");
 
-    const primaryLower = isSrv ? srvLower : isSS ? ssLower : emailsLower;
-    const primarySents = isSrv ? srvSentences : isSS ? ssSentences : emailSents;
+    const primaryLower = isSrv ? srvLower : isSS ? ssLower : isNotes ? notesLower : emailsLower;
+    const primarySents = isSrv ? srvSentences : isSS ? ssSentences : isNotes ? notesSentences : emailSents;
 
     // STAGE 2: character-by-character verbatim check (primary source)
     if (quoteExistsVerbatim(quotedText, primaryLower)) {
@@ -509,7 +539,7 @@ router.post("/ai-response", async (req, res) => {
     }
 
     // ── SECONDARY VERIFICATION SYSTEM (Architecture Laws 2, 3, 5) ──────
-    const { responseText, actionLog, quarantineCount } = runSVS(rawResponseText, srvText, ssText, emailsText);
+    const { responseText, actionLog, quarantineCount } = runSVS(rawResponseText, srvText, ssText, emailsText, notesText);
 
     // Rebuild verified quotes from final verified response
     const verifiedQuotes: any[] = [];
@@ -611,7 +641,7 @@ QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","benefit":"BenefitName","se
       } catch (_) {}
     }
     // ── SECONDARY VERIFICATION SYSTEM (Architecture Laws 2, 3, 5) ──
-    const { responseText: svsResponse, actionLog: svsLog, quarantineCount: svsQ } = runSVS(responseText, srvText, ssText, emailsText);
+    const { responseText: svsResponse, actionLog: svsLog, quarantineCount: svsQ } = runSVS(responseText, srvText, ssText, emailsText, "");
 
     // Rebuild verified quotes from SVS-validated response
     const verifiedFactQuotes: any[] = [];
