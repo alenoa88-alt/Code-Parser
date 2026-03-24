@@ -278,12 +278,16 @@ router.post("/ai-response", async (req, res) => {
 
     const CITE_RE = /"([^"]{5,400})"\s*\[(Servizz\.gov|MySocialSecurity|Email:[^\]]*?)\]/g;
     const strippedList: string[] = [];
+    console.log("[QUOTE-VALIDATE] srvText length:", srvLower.length, "ssText length:", ssLower.length, "emailsText length:", emailsLower.length);
     const responseText = rawResponseText.replace(CITE_RE, (match, quotedText) => {
-      if (quoteExistsInSources(quotedText)) return match;
+      const found = quoteExistsInSources(quotedText);
+      console.log("[QUOTE-VALIDATE]", found ? "KEPT" : "STRIPPED", JSON.stringify(quotedText.slice(0, 80)));
+      if (found) return match;
       strippedList.push(quotedText.slice(0, 60));
       return `[⚠ quote not found in source — removed]`;
     });
 
+    console.log("[QUOTE-VALIDATE] Total quotes in QUOTES_JSON:", quotes.length, "Stripped from text:", strippedList.length);
     const verifiedQuotes = quotes.filter((q: any) => quoteExistsInSources(q.sentence || ""));
 
     res.json({ response: responseText, quotes: verifiedQuotes, stripped: strippedList });
