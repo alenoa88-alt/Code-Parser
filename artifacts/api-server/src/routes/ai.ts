@@ -18,8 +18,9 @@ PROHIBITED BEHAVIOURS — ANY OF THESE IS A CRITICAL FAILURE:
 ✗ Saying "No information currently stored", "No information found", "I cannot find", or any equivalent phrase — this is NEVER acceptable unless every single source field below is literally blank.
 ✗ Including any web UI text in a quote: "click here", "download this", "click to", "link", hyperlinks, or navigation text. If the source contains these phrases, skip over them and quote only the factual sentence around them.
 ✗ Merging multiple documents, requirements, or items into one quoted string. Each item must be its own separate quoted bullet.
-✗ Quoting the same fact from both Servizz.gov and MySocialSecurity. If both contain it, use Servizz.gov only.
-✗ Labelling a quote [MySocialSecurity] if that text also appears in Servizz.gov.`.trim();
+✓ MANDATORY MULTI-SOURCE QUOTING: You MUST quote from EVERY source that is provided and non-empty. If Servizz.gov, MySocialSecurity, and internal emails are all present, include at least one verbatim quote from each. Never restrict yourself to a single source when multiple are available. The agent needs to cross-verify information across sources.
+✗ Quoting the same verbatim sentence twice under different source labels. Each quote must be unique text.
+✓ Label MySocialSecurity quotes as [MySocialSecurity] and email quotes as [Email: SubjectLine] — even when the fact also appears in Servizz.gov. Each source gives independent verification value.`.trim();
 
 // ─────────────────────────────────────────────────────────────
 //  MAIN QUERY SYSTEM PROMPT
