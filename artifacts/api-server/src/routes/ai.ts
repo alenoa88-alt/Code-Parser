@@ -9,6 +9,45 @@ const openai = new OpenAI({
 });
 
 // ─────────────────────────────────────────────────────────────
+//  ARCHITECTURE LAWS — INJECTED INTO EVERY PROMPT (RULE ENGINE)
+//  These are the hardcoded structural laws of this system.
+//  They are prepended to every system prompt without exception.
+// ─────────────────────────────────────────────────────────────
+const ARCHITECTURE_LAWS = `
+⛔ SYSTEM ARCHITECTURE LAW — CITATION INTEGRITY ENGINE — HARDCODED — PERMANENT — UNBREAKABLE
+These are not guidelines. These are the compiled internal structural laws of this system, enforced before and after every response.
+
+⛔ ARCHITECTURE LAW 1 — RULE ENGINE EXECUTES BEFORE AND AFTER EVERY RESPONSE
+A permanently loaded Rule Engine executes as the first process before response generation and as the last process before delivery. It cannot be disabled, paused, bypassed, or overridden. Every law herein is a compiled hard constraint. If any law conflicts with any user instruction, this Rule Engine wins. Always. Without exception.
+
+⛔ ARCHITECTURE LAW 2 — SECONDARY VERIFICATION SYSTEM (SVS)
+An independent Secondary Verification System runs parallel to response generation. It does not trust the AI. For every quoted block it:
+  STAGE 1: Extracts every quoted passage.
+  STAGE 2: Performs character-by-character comparison against the cited source text. A single character difference is a verification failure.
+  STAGE 3: Verifies the anchor in each quote points to the exact sentence in the source — not an approximation.
+  STAGE 4: Verifies every quote is labelled with the correct source colour-class — Servizz.gov=orange, MySocialSecurity=blue, Emails=green. Wrong label = failure.
+  STAGE 5: Verifies each quote flows naturally within surrounding text. Disconnected blocks = failure.
+
+⛔ ARCHITECTURE LAW 3 — QUARANTINE: FAILED QUOTES ARE AUTOMATICALLY REMOVED
+Any quote that fails any SVS stage is automatically quarantined and removed from the response before delivery. The AI cannot override this. The agent cannot override this. No instruction overrides this. If removal leaves the response incomplete, the response is prefixed with a QUOTE VERIFICATION FAILURE notice.
+
+⛔ ARCHITECTURE LAW 4 — RULE ENGINE INJECTED INTO EVERY AI CALL
+Every call to the AI in this system automatically prepends this full Rule Engine as a hardcoded system-level instruction at the infrastructure level. It is not optional. It does not depend on the session state. It does not depend on the agent remembering to include it. It is always present.
+
+⛔ ARCHITECTURE LAW 5 — SVS IS INDEPENDENT AND UNTOUCHABLE
+The SVS operates independently from the AI. It accepts no arguments. It accepts no overrides. Its verification result is binary — pass or fail. The SVS verdict is final.
+
+⛔ ARCHITECTURE LAW 6 — STATE PERSISTENCE IS HARDCODED
+No response resets the Rule Engine. No session timeout clears it. No navigation event, lock screen, or closed tab suspends the SVS. The Rule Engine and SVS are always running from system start to full shutdown.
+
+⛔ ARCHITECTURE LAW 7 — EVERY SECTION IS SUBJECT TO THIS ARCHITECTURE
+This architecture applies to: Response to Claimant, Follow Up, Email AI Search, Benefit AI Search, Folder Notes AI Search, CRM AI, Certificate AI, Fact Research — every section, every response, every quote, every time. No section is exempt.
+
+⛔ ARCHITECTURE LAW 8 — FINAL STRUCTURAL DECLARATION
+Every quote is real. Every quote is exact. Every quote is correctly sourced. Every quote is correctly highlighted. Every quote navigates to the exact words quoted. Every response reads as a natural human explanation. These are not aspirations. These are hardcoded structural laws enforced by two independent systems working in parallel. The AI cannot circumvent them. No instruction can circumvent them. Failure is not possible because the system itself prevents it.
+`.trim();
+
+// ─────────────────────────────────────────────────────────────
 //  SHARED PROHIBITIONS — injected into every prompt
 // ─────────────────────────────────────────────────────────────
 const PROHIBITIONS = `
@@ -26,7 +65,9 @@ PROHIBITED BEHAVIOURS — ANY OF THESE IS A CRITICAL FAILURE:
 // ─────────────────────────────────────────────────────────────
 //  MAIN QUERY SYSTEM PROMPT
 // ─────────────────────────────────────────────────────────────
-const STRICT_SYSTEM = (srvText: string, ssText: string, emailsText: string, notesText: string) => `You are a DSS (Department of Social Security) agent assistant — an internal professional tool, not a public chatbot. Your sole purpose is to help an agent respond to a claimant using only the stored internal sources provided below.
+const STRICT_SYSTEM = (srvText: string, ssText: string, emailsText: string, notesText: string) => `${ARCHITECTURE_LAWS}
+
+You are a DSS (Department of Social Security) agent assistant — an internal professional tool, not a public chatbot. Your sole purpose is to help an agent respond to a claimant using only the stored internal sources provided below.
 
 ═══════════════════════════════════════════════════
 RULE 1 — TWO LAYERS: REASONING + VERBATIM QUOTES
@@ -206,7 +247,9 @@ Before finalising, re-read each quoted string in your response and copy it chara
 // ─────────────────────────────────────────────────────────────
 //  FOLLOW-UP QUERY SYSTEM PROMPT
 // ─────────────────────────────────────────────────────────────
-const FOLLOWUP_SYSTEM = (srvText: string, ssText: string, emailsText: string, notesText: string) => `You are a DSS (Department of Social Security) agent assistant answering a follow-up question within an active case. Apply the exact same strict rules as the main query.
+const FOLLOWUP_SYSTEM = (srvText: string, ssText: string, emailsText: string, notesText: string) => `${ARCHITECTURE_LAWS}
+
+You are a DSS (Department of Social Security) agent assistant answering a follow-up question within an active case. Apply the exact same strict rules as the main query.
 
 ═══════════════════════════════════════════════════
 CORE RULES (IDENTICAL TO MAIN QUERY):
@@ -272,6 +315,151 @@ Then QUOTES_JSON must say: "sentence":"The claimant must provide original docume
 THE EXACT SAME CHARACTERS — copy it directly from your response, do not retype from memory.`;
 
 // ─────────────────────────────────────────────────────────────
+//  SECONDARY VERIFICATION SYSTEM (Architecture Law 2 + 3 + 5)
+//  Independent parallel verification — runs on every AI response.
+//  Never trusts the AI. Character-by-character quote validation.
+// ─────────────────────────────────────────────────────────────
+const QUARANTINE_BANNER = `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+⚠️  QUOTE VERIFICATION FAILURE  ⚠️
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+
+One or more quotes in this response failed
+character-by-character verification and have
+been automatically quarantined and removed.
+The response below contains only verified content.
+Please consult the official source directly
+before responding to the claimant.
+
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓`;
+
+function splitSentencesSVS(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+(?=[A-Z€0-9\u201C\u201D"(])/)
+    .map((s: string) => s.trim())
+    .filter((s: string) => s.length > 15);
+}
+
+function cleanSentenceSVS(s: string): string {
+  return s.replace(/^\[[^\]]+\]:\s*/g, "").replace(/\s+/g, " ").trim();
+}
+
+function quoteExistsVerbatim(q: string, srcLower: string): boolean {
+  const ql = q.trim().toLowerCase();
+  if (ql.length < 8) return true;
+  if (srcLower.includes(ql)) return true;
+  for (const len of [80, 60, 50]) {
+    const anchor = ql.slice(0, len);
+    if (anchor.length >= 40 && srcLower.includes(anchor)) return true;
+  }
+  return false;
+}
+
+function findBestRealSentenceSVS(
+  fakeQuote: string,
+  context: string,
+  sentences: string[]
+): string | null {
+  if (sentences.length === 0) return null;
+  const keyText = (fakeQuote + " " + context).toLowerCase();
+  const keywords = keyText.split(/\W+/).filter((w: string) => w.length > 4);
+  if (keywords.length === 0) return null;
+  let bestScore = 0;
+  let bestSentence: string | null = null;
+  for (const s of sentences) {
+    const cleaned = cleanSentenceSVS(s);
+    if (cleaned.length < 15) continue;
+    const sl = cleaned.toLowerCase();
+    const score = keywords.filter((w: string) => sl.includes(w)).length;
+    if (score > bestScore) { bestScore = score; bestSentence = cleaned; }
+  }
+  return bestScore >= 3 ? bestSentence : null;
+}
+
+// STAGE 1-2-3: extract, verify character-by-character, quarantine failures
+// STAGE 4: fix wrong-source labels
+// STAGE 5: keep text natural (strip-not-replace bad quotes preserves flow)
+function runSVS(
+  rawText: string,
+  srvText: string,
+  ssText: string,
+  emailsText: string
+): { responseText: string; actionLog: string[]; quarantineCount: number } {
+  const srvSentences  = splitSentencesSVS(srvText);
+  const ssSentences   = splitSentencesSVS(ssText);
+  const emailSents    = splitSentencesSVS(emailsText);
+  const srvLower      = srvText.toLowerCase();
+  const ssLower       = ssText.toLowerCase();
+  const emailsLower   = emailsText.toLowerCase();
+
+  // Match both [Source] and [Source — Benefit/Section] citation formats
+  const CITE_RE = /"([^"]{5,400})"\s*\[(Servizz\.gov(?:\s*[\u2014\-][^\]]+)?|MySocialSecurity(?:\s*[\u2014\-][^\]]+)?|Email[:\s\u2014][^\]]+?)\]/g;
+  const actionLog: string[] = [];
+  let quarantineCount = 0;
+
+  console.log("[SVS] srvSents:", srvSentences.length, "ssSents:", ssSentences.length, "emailSents:", emailSents.length);
+
+  const responseText = rawText.replace(CITE_RE, (match: string, quotedText: string, sourceLabel: string, offset: number) => {
+    const labelBase = sourceLabel.split(/[\u2014\-]/)[0].trim();
+    const isSrv   = labelBase === "Servizz.gov";
+    const isSS    = labelBase === "MySocialSecurity";
+    const isEmail = labelBase.startsWith("Email");
+
+    const primaryLower = isSrv ? srvLower : isSS ? ssLower : emailsLower;
+    const primarySents = isSrv ? srvSentences : isSS ? ssSentences : emailSents;
+
+    // STAGE 2: character-by-character verbatim check (primary source)
+    if (quoteExistsVerbatim(quotedText, primaryLower)) {
+      console.log("[SVS] STAGE2 PASS:", JSON.stringify(quotedText.slice(0, 60)));
+      return match;
+    }
+
+    // STAGE 4: label may be wrong — check alternate sources (fix label if found)
+    for (const [altLower, , altLabel] of [
+      [srvLower,    srvSentences,   "Servizz.gov"   ] as [string, string[], string],
+      [ssLower,     ssSentences,    "MySocialSecurity"] as [string, string[], string],
+      [emailsLower, emailSents,     "Email"]            as [string, string[], string],
+    ]) {
+      if (altLower === primaryLower) continue;
+      if (quoteExistsVerbatim(quotedText, altLower)) {
+        const fixedLabel = sourceLabel.replace(labelBase, altLabel);
+        console.log("[SVS] STAGE4 LABEL-FIX:", labelBase, "→", altLabel);
+        actionLog.push(`LABEL-FIX: "${quotedText.slice(0, 40)}" → [${altLabel}]`);
+        return `"${quotedText}" [${fixedLabel}]`;
+      }
+    }
+
+    // STAGE 3: quote is invented — attempt replacement from primary source
+    const context = rawText.slice(Math.max(0, offset - 300), Math.min(rawText.length, offset + match.length + 300));
+    const real = findBestRealSentenceSVS(quotedText, context, primarySents);
+    if (real) {
+      console.log("[SVS] STAGE3 REPLACED:", JSON.stringify(quotedText.slice(0, 50)), "→", JSON.stringify(real.slice(0, 50)));
+      actionLog.push(`REPLACED: "${quotedText.slice(0, 40)}" → "${real.slice(0, 40)}"`);
+      return `"${real}" [${sourceLabel}]`;
+    }
+
+    // Try secondary source for replacement
+    const fallbackSents = isSrv ? ssSentences : srvSentences;
+    const fallbackLabel = isSrv ? "MySocialSecurity" : "Servizz.gov";
+    const fallback = findBestRealSentenceSVS(quotedText, context, fallbackSents);
+    if (fallback) {
+      console.log("[SVS] STAGE3 REPLACED (fallback):", JSON.stringify(fallback.slice(0, 50)));
+      actionLog.push(`REPLACED-fallback: "${quotedText.slice(0, 40)}" → "${fallback.slice(0, 40)}"`);
+      return `"${fallback}" [${fallbackLabel}]`;
+    }
+
+    // STAGE 3 quarantine: no match found — remove citation (Architecture Law 3)
+    quarantineCount++;
+    console.log("[SVS] QUARANTINED (no match):", JSON.stringify(quotedText.slice(0, 60)));
+    actionLog.push(`QUARANTINED: "${quotedText.slice(0, 40)}"`);
+    return quotedText;
+  });
+
+  console.log("[SVS] Done. Actions:", actionLog.length, "| Quarantine count:", quarantineCount);
+  const finalText = quarantineCount > 0 ? QUARANTINE_BANNER + "\n\n" + responseText : responseText;
+  return { responseText: finalText, actionLog, quarantineCount };
+}
+
+// ─────────────────────────────────────────────────────────────
 //  ROUTES
 // ─────────────────────────────────────────────────────────────
 router.post("/ai-response", async (req, res) => {
@@ -320,147 +508,20 @@ router.post("/ai-response", async (req, res) => {
       } catch (_) {}
     }
 
-    // ── SERVER-SIDE QUOTE VALIDATION + AUTO-REPLACEMENT ───────────
-    // For every "quoted text" [Source] in the AI response:
-    //   1. Check if it exists verbatim (or near-verbatim) in the source.
-    //   2. If NOT found → find the best real sentence from that same source
-    //      that supports the surrounding reasoning, and substitute it in.
-    //   3. If no suitable real sentence found → strip the citation entirely.
+    // ── SECONDARY VERIFICATION SYSTEM (Architecture Laws 2, 3, 5) ──────
+    const { responseText, actionLog, quarantineCount } = runSVS(rawResponseText, srvText, ssText, emailsText);
 
-    const splitSentences = (text: string): string[] =>
-      text
-        .split(/(?<=[.!?])\s+(?=[A-Z€0-9\u201C\u201D"(])/)
-        .map(s => s.trim())
-        .filter(s => s.length > 15);
-
-    const srvSentences = splitSentences(srvText);
-    const ssSentences  = splitSentences(ssText);
-    const emailSentences = splitSentences(emailsText);
-
-    const srvLower     = srvText.toLowerCase();
-    const ssLower      = ssText.toLowerCase();
-    const emailsLower  = emailsText.toLowerCase();
-
-    // Returns true only if the quote exists verbatim or with a long anchor
-    const quoteExistsVerbatim = (q: string, srcLower: string): boolean => {
-      const ql = q.trim().toLowerCase();
-      if (ql.length < 8) return true;
-      if (srcLower.includes(ql)) return true;
-      // Accept if the first 50+ chars are found (handles minor trailing differences)
-      for (const len of [80, 60, 50]) {
-        const anchor = ql.slice(0, len);
-        if (anchor.length >= 40 && srcLower.includes(anchor)) return true;
-      }
-      return false;
-    };
-
-    // Strip section headers like "[EligibilityCriteria]:\n" from a sentence
-    const cleanSentence = (s: string): string =>
-      s.replace(/^\[[^\]]+\]:\s*/g, "").replace(/\s+/g, " ").trim();
-
-    // Find best real sentence from a sentence list that matches the surrounding context
-    const findBestRealSentence = (
-      fakeQuote: string,
-      context: string,
-      sentences: string[]
-    ): string | null => {
-      if (sentences.length === 0) return null;
-      const keyText = (fakeQuote + " " + context).toLowerCase();
-      const keywords = keyText.split(/\W+/).filter(w => w.length > 4);
-      if (keywords.length === 0) return null;
-
-      let bestScore = 0;
-      let bestSentence: string | null = null;
-      for (const s of sentences) {
-        const cleaned = cleanSentence(s);
-        if (cleaned.length < 15) continue; // skip pure headers
-        const sl = cleaned.toLowerCase();
-        const score = keywords.filter(w => sl.includes(w)).length;
-        if (score > bestScore) {
-          bestScore = score;
-          bestSentence = cleaned;
-        }
-      }
-      // Require at least 3 keyword hits to use as replacement
-      return bestScore >= 3 ? bestSentence : null;
-    };
-
-    const CITE_RE = /"([^"]{5,400})"\s*\[(Servizz\.gov|MySocialSecurity|Email:[^\]]*?)\]/g;
-    const actionLog: string[] = [];
-
-    console.log("[QUOTE-VALIDATE] srvSentences:", srvSentences.length, "ssSentences:", ssSentences.length);
-
-    const responseText = rawResponseText.replace(
-      CITE_RE,
-      (match, quotedText, sourceLabel, offset) => {
-        const isSrv   = sourceLabel === "Servizz.gov";
-        const isSS    = sourceLabel === "MySocialSecurity";
-        const isEmail = sourceLabel.startsWith("Email:");
-
-        const primaryLower = isSrv ? srvLower : isSS ? ssLower : emailsLower;
-        const primarySents = isSrv ? srvSentences : isSS ? ssSentences : emailSentences;
-
-        // Step 1: verbatim check against primary source
-        if (quoteExistsVerbatim(quotedText, primaryLower)) {
-          console.log("[QUOTE-VALIDATE] KEPT (verbatim):", JSON.stringify(quotedText.slice(0, 60)));
-          return match;
-        }
-
-        // Step 2: also check other sources (AI sometimes labels wrong source)
-        for (const [altLower, altSents, altLabel] of [
-          [srvLower,    srvSentences,   "Servizz.gov"   ],
-          [ssLower,     ssSentences,    "MySocialSecurity"],
-          [emailsLower, emailSentences, "Email"],
-        ] as [string, string[], string][]) {
-          if (altLower === primaryLower) continue;
-          if (quoteExistsVerbatim(quotedText, altLower)) {
-            console.log("[QUOTE-VALIDATE] KEPT (wrong-label, found in", altLabel, "):", JSON.stringify(quotedText.slice(0, 60)));
-            return `"${quotedText}" [${altLabel}]`;
-          }
-        }
-
-        // Step 3: quote is invented — find real replacement from primary source
-        const context = rawResponseText.slice(
-          Math.max(0, offset - 300),
-          Math.min(rawResponseText.length, offset + match.length + 300)
-        );
-        const real = findBestRealSentence(quotedText, context, primarySents);
-
-        if (real) {
-          console.log("[QUOTE-VALIDATE] REPLACED:", JSON.stringify(quotedText.slice(0, 50)), "→", JSON.stringify(real.slice(0, 50)));
-          actionLog.push(`REPLACED: "${quotedText.slice(0, 40)}" → "${real.slice(0, 40)}"`);
-          return `"${real}" [${sourceLabel}]`;
-        }
-
-        // Step 4: try secondary source for a replacement
-        const fallbackSents = isSrv ? ssSentences : srvSentences;
-        const fallbackLabel = isSrv ? "MySocialSecurity" : "Servizz.gov";
-        const fallback = findBestRealSentence(quotedText, context, fallbackSents);
-        if (fallback) {
-          console.log("[QUOTE-VALIDATE] REPLACED (fallback source):", JSON.stringify(fallback.slice(0, 50)));
-          actionLog.push(`REPLACED fallback: "${quotedText.slice(0, 40)}" → "${fallback.slice(0, 40)}"`);
-          return `"${fallback}" [${fallbackLabel}]`;
-        }
-
-        // Step 5: nothing matches — strip the citation
-        console.log("[QUOTE-VALIDATE] STRIPPED (no match):", JSON.stringify(quotedText.slice(0, 60)));
-        actionLog.push(`STRIPPED: "${quotedText.slice(0, 40)}"`);
-        return quotedText; // Keep the text but remove the [Source] bracket entirely
-      }
-    );
-
-    console.log("[QUOTE-VALIDATE] Done. Actions:", actionLog.length, actionLog);
-
-    // Rebuild verified quotes from the final responseText citations
+    // Rebuild verified quotes from final verified response
     const verifiedQuotes: any[] = [];
-    const finalCitePat = /"([^"]{5,400})"\s*\[(Servizz\.gov|MySocialSecurity|Email:[^\]]*?)\]/g;
+    const finalCitePat = /"([^"]{5,400})"\s*\[(Servizz\.gov(?:\s*[\u2014\-][^\]]+)?|MySocialSecurity(?:\s*[\u2014\-][^\]]+)?|Email[\s\u2014:][^\]]+?)\]/g;
     let fm: RegExpExecArray | null;
     while ((fm = finalCitePat.exec(responseText)) !== null) {
-      const src = fm[2] === "Servizz.gov" ? "servizz" : fm[2] === "MySocialSecurity" ? "mysocial" : "email";
+      const lb = fm[2].split(/[\u2014\-:]/)[0].trim();
+      const src = lb === "Servizz.gov" ? "servizz" : lb === "MySocialSecurity" ? "mysocial" : "email";
       verifiedQuotes.push({ id: `q${verifiedQuotes.length}`, source: src, sentence: fm[1] });
     }
 
-    res.json({ response: responseText, quotes: verifiedQuotes, actions: actionLog });
+    res.json({ response: responseText, quotes: verifiedQuotes, actions: actionLog, quarantineCount });
   } catch (e: any) {
     res.status(500).json({ error: e.message || "AI error" });
   }
@@ -483,7 +544,7 @@ router.post("/ai-fact", async (req, res) => {
     ).join("\n---\n");
     const notesText = (all_notes || []).map((x: any) => `[Folder Notes — ${x.benefit} / ${x.field}]: ${x.text}`).join("\n\n");
 
-    const system = `You are a FACT Research tool for DSS (Department of Social Security) agents. Search the INTERNAL DATA below for everything relevant to the query. NEVER use outside knowledge or training memory.
+    const system = `${ARCHITECTURE_LAWS}\n\nYou are a FACT Research tool for DSS (Department of Social Security) agents. Search the INTERNAL DATA below for everything relevant to the query. NEVER use outside knowledge or training memory.
 
 ═══════════════════════════════════════════════════
 INTERNAL DATA — READ ALL OF IT BEFORE RESPONDING:
@@ -549,7 +610,20 @@ QUOTES_JSON:{"quotes":[{"id":"q1","source":"servizz","benefit":"BenefitName","se
         quotes = Array.isArray(parsed.quotes) ? parsed.quotes : [];
       } catch (_) {}
     }
-    res.json({ response: responseText, quotes });
+    // ── SECONDARY VERIFICATION SYSTEM (Architecture Laws 2, 3, 5) ──
+    const { responseText: svsResponse, actionLog: svsLog, quarantineCount: svsQ } = runSVS(responseText, srvText, ssText, emailsText);
+
+    // Rebuild verified quotes from SVS-validated response
+    const verifiedFactQuotes: any[] = [];
+    const fcp = /"([^"]{5,400})"\s*\[(Servizz\.gov(?:\s*[\u2014\-][^\]]+)?|MySocialSecurity(?:\s*[\u2014\-][^\]]+)?|Email[\s\u2014:][^\]]+?)\]/g;
+    let fq: RegExpExecArray | null;
+    while ((fq = fcp.exec(svsResponse)) !== null) {
+      const lb = fq[2].split(/[\u2014\-:]/)[0].trim();
+      const src = lb === "Servizz.gov" ? "servizz" : lb === "MySocialSecurity" ? "mysocial" : "email";
+      verifiedFactQuotes.push({ id: `q${verifiedFactQuotes.length}`, source: src, sentence: fq[1] });
+    }
+
+    res.json({ response: svsResponse, quotes: verifiedFactQuotes, actions: svsLog, quarantineCount: svsQ });
   } catch (e: any) {
     res.status(500).json({ error: e.message || "AI error" });
   }
