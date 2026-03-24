@@ -411,14 +411,17 @@ function runSVS(
   rawText: string,
   srvText: string,
   ssText: string,
-  emailsText: string
+  emailsText: string,
+  notesText: string = ""
 ): { responseText: string; actionLog: string[]; quarantineCount: number } {
-  const srvSentences  = splitSentencesSVS(srvText);
-  const ssSentences   = splitSentencesSVS(ssText);
-  const emailSents    = splitSentencesSVS(emailsText);
-  const srvLower      = srvText.toLowerCase();
-  const ssLower       = ssText.toLowerCase();
-  const emailsLower   = emailsText.toLowerCase();
+  const srvSentences   = splitSentencesSVS(srvText);
+  const ssSentences    = splitSentencesSVS(ssText);
+  const emailSents     = splitSentencesSVS(emailsText);
+  const notesSentences = splitSentencesSVS(notesText);
+  const srvLower       = srvText.toLowerCase();
+  const ssLower        = ssText.toLowerCase();
+  const emailsLower    = emailsText.toLowerCase();
+  const notesLower     = notesText.toLowerCase();
 
   // Match both [Source] and [Source — Benefit/Section] citation formats
   const CITE_RE = /"([^"]{5,400})"\s*\[(Servizz\.gov(?:\s*[\u2014\-][^\]]+)?|MySocialSecurity(?:\s*[\u2014\-][^\]]+)?|Email[:\s\u2014][^\]]+?)\]/g;
